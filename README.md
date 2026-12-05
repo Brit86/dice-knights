@@ -1,8 +1,10 @@
 # Dice Knights — Family Quest Log
 
 A single-file web app for tracking the family's Louisiana Renaissance Festival
-(LARF) quests. Three quest logs, one per quest board photographed at the faire
-on 29 Nov 2026. Works offline — no accounts, no server, no internet needed.
+(LARF) quests. One big list of all 124 quests from the three quest boards
+photographed at the faire on 29 Nov 2026, with a tick column for each player
+in the party: Edd, Heather and Charlie. Works offline — no accounts, no
+server, no internet needed.
 
 ## Files
 
@@ -14,14 +16,32 @@ on 29 Nov 2026. Works offline — no accounts, no server, no internet needed.
   (embeds the logo as base64 and the quests as JSON). Run `python3 build.py`
   after editing the source data.
 
-## The three logs
+## The one list
 
-| Log | Quests |
+All 124 quests in a single scrollable list, in board order, with a heading
+where each board's quests start:
+
+| Board | Quests |
 | --- | --- |
 | Board 1 — Guild of Calamitous Intent | 34 |
 | Board 2 — "Quests!" (outdoor) | 31 |
 | Board 3 — "Quests!" (second outdoor) | 59 |
 | **Total** | **124** |
+
+## The party
+
+| Player | Role |
+| --- | --- |
+| Edd | Bladesinger · tank |
+| Heather | Divine Soul · healer |
+| Charlie | Draconic · dragon DPS |
+
+Every quest row has three tick boxes, one per player. Each player has their
+own tally at the top (quests done out of 124, XP earned, Zenni earned), plus
+a family total — a quest counts for the family once anyone in the party has
+done it, and the family XP / Zenni is the sum of everyone's earnings. A row
+is highlighted when someone has done it, and struck through when all three
+have.
 
 ## Rewards
 
@@ -34,13 +54,16 @@ on 29 Nov 2026. Works offline — no accounts, no server, no internet needed.
 
 ## How it works
 
-- Tap a quest to tick it off; tap again to untick. Progress is saved in the
-  browser (localStorage key `dice-knights-progress-v1`) and survives reloads.
-- Per-board progress ("12 / 34 done") and overall totals are shown at the top.
-- **Add a new quest**: fill in the form at the bottom of any log — quest text,
-  which log, optional XP and Zenni amounts. Quests you add are marked
-  "yours" and can be removed with the ✕ button (tap once to arm, again to
-  confirm). The original 124 board quests can only be ticked, never deleted.
+- Tap a quest's box under your name to tick it off; tap again to untick.
+  Ticking a quest for one player never affects the others. Progress is saved
+  in the browser (localStorage key `dice-knights-progress-v2`) and survives
+  reloads. The v2 key replaced the v1 key from the first tabbed version —
+  no v1 ticks were migrated (the app had only just gone live, showing 0/124).
+- **Add a new quest**: fill in the form at the bottom — quest text, which
+  board it goes under, optional XP and Zenni amounts. It lands under that
+  board's heading in the big list. Quests you add are marked "yours" and can
+  be removed with the ✕ button (tap once to arm, again to confirm). The
+  original 124 board quests can only be ticked, never deleted.
 - **Clear saved progress** (grown-ups, at the bottom): two-tap confirm, wipes
   all ticks and all added quests. The 124 board quests stay in the log.
 

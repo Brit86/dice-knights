@@ -6,6 +6,7 @@ photographed at the faire on 29 Nov 2026, with a tick column for each player
 in the party: Edd, Heather and Charlie. Every quest has an editable
 difficulty (1–10, easiest first) and editable rewards (▲ XP, ◆ Zenni), and
 finished quests sink into Completed and then Claimed sections at the bottom.
+A search box at the top of the list finds quests by word or board.
 Works offline — no accounts, no server, no internet needed.
 
 ## Files
@@ -66,6 +67,18 @@ section headings:
 | Board 2 — "Quests!" (outdoor) | 31 |
 | Board 3 — "Quests!" (second outdoor) | 59 |
 | **Total** | **124** |
+
+## Search
+
+A search box sits at the top of the quest list — type any word and the
+list narrows live as you type, showing only matching quests in each group
+(a group with no matches hides itself). Matching is case-insensitive and
+looks at the quest text and the board name, so "guild" finds Board 1
+quests and "tree" finds the tree-hugging ones. The count under the box
+says how many of the 124 are matching; clearing the box (or the ✕ button)
+brings the full list back. Searching only changes what you see — ticks,
+difficulties, rewards and claims are untouched, and exports always contain
+everything, whether or not a search is active. Search text is never saved.
 
 ## Difficulty
 
@@ -136,6 +149,14 @@ The workflow: at the end of a day at the faire, tap **Export**, share the
 file with Spike, and he rebuilds the main GitHub version from it (edited
 rewards, difficulties and new quests included). To put a shared file back
 into the app, tap **Import** and pick it.
+
+**Compatibility promise:** export format v1 is stable and will keep being
+accepted forever. If the format ever changes, the version number goes up
+and the importer gains a migration branch that converts older files (see
+`migrateExport` in the app's script) — a format change never orphans an
+old export. The same rule holds for the saved progress on the device: any
+future save-key change must migrate existing ticks and progress (as the
+v2 → v3 move did), never drop them.
 
 File format (version 1):
 

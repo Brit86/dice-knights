@@ -100,6 +100,23 @@
   .share-msg.ok { color: #9be09b; }
   .share-msg.err { color: #ff9d9d; }
 
+  .search-row { display: flex; gap: 8px; align-items: center; margin: 4px 0 2px; }
+  .search-row input[type="search"] {
+    flex: 1; min-width: 0; min-height: 52px;
+    font-size: 18px; padding: 10px 14px;
+    border-radius: 12px; border: 2px solid #6b5290;
+    background: #fff; color: #241640;
+  }
+  .search-row input[type="search"]::placeholder { color: #8d7fb3; }
+  .search-clear {
+    flex: 0 0 auto; width: 52px; height: 52px;
+    border-radius: 12px; border: 2px solid #6b5290;
+    background: #3a2364; color: #f2d06b;
+    font-size: 22px; font-weight: 900; cursor: pointer;
+  }
+  .search-count { font-size: 14px; color: #d9cdf0; margin: 6px 2px 0; min-height: 20px; }
+  .search-empty { text-align: center; color: #b9abd6; padding: 28px 0; font-size: 17px; }
+
   main { max-width: 720px; margin: 0 auto; padding: 12px 12px 40px; }
 
   .colhead {
@@ -275,6 +292,11 @@
 </header>
 
 <main>
+  <div class="search-row" role="search">
+    <input type="search" id="search-input" placeholder="Search quests…" aria-label="Search quests" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="search-clear" id="search-clear" type="button" aria-label="Clear search">✕</button>
+  </div>
+  <p class="search-count" id="search-count" aria-live="polite"></p>
   <div id="quest-list"></div>
 
   <section class="add" aria-label="Add a new quest">
@@ -364,6 +386,7 @@ var state = loadState();
 var editingReward = null; // {id, kind} while a reward is being edited
 var editToken = 0;        // guards the blur-cancel timer against quick re-opens
 var editActionTaken = false;
+var searchQuery = "";     // view-only: never saved, never exported
 
 function boardIndex(fullName) {
   for (var i = 0; i < BOARDS.length; i++) if (BOARDS[i].full === fullName) return i;
@@ -417,6 +440,14 @@ function tickCount(id) {
   var t = ticksFor(id), n = 0;
   PLAYERS.forEach(function (p) { if (t[p.key]) n++; });
   return n;
+}
+
+// Case-insensitive substring match on the quest text and the board name,
+// so "guild" finds Board 1 quests and "tree" finds the tree-hugging ones.
+function searchMatches(q) {
+  if (!searchQuery) return true;
+  var hay = (q.quest + " " + BOARDS[q.board].full + " " + BOARDS[q.board].short).toLowerCase();
+  return hay.indexOf(searchQuery) !== -1;
 }
 
 function statusOf(q) {
@@ -687,6 +718,17 @@ function render() {
   var list = allQuests();
   var total = list.length;
 
+  // Search filters visibility only: tallies still count every quest, and
+  // the search text never reaches the saved state or an export.
+  var query = searchQuery.trim().toLowerCase();
+  var shown = query ? list.filter(function (q) { return searchMatches(q); }) : list;
+  var countEl = $("search-count");
+  if (query) {
+    countEl.textContent = shown.length + " of " + total + " matching \u201c" + searchQuery.trim() + "\u201d";
+  } else {
+    countEl.textContent = "";
+  }
+
   var per = {};
   PLAYERS.forEach(function (p) { per[p.key] = { done: 0, xp: 0, cur: 0 }; });
   var famDone = 0, famXp = 0, famCur = 0;
@@ -731,19 +773,27 @@ function render() {
   $("progress-label").textContent = pct + "% of the quest log complete (by anyone in the party)";
 
   var groups = { active: [], completed: [], claimed: [] };
-  list.forEach(function (q) { groups[statusOf(q)].push(q); });
+  shown.forEach(function (q) { groups[statusOf(q)].push(q); });
   sortGroup(groups.active);
   sortGroup(groups.completed);
   sortGroup(groups.claimed);
 
   var wrap = $("quest-list");
   wrap.innerHTML = "";
-  renderSection(wrap, "active", "To do", groups.active,
-    "Tap your box when you have done a quest. A quest moves down once all three of you have ticked it.", true);
-  renderSection(wrap, "completed", "Completed — claim your reward", groups.completed,
-    "All three of you did these. Tap Claim reward once you have picked the reward up from the guild.", false);
-  renderSection(wrap, "claimed", "Reward claimed", groups.claimed,
-    "Done and dusted — rewards collected.", false);
+  if (query && !shown.length) {
+    var none = document.createElement("p");
+    none.className = "search-empty";
+    none.textContent = "No quests match \u201c" + searchQuery.trim() + "\u201d. Try another word.";
+    wrap.appendChild(none);
+  } else {
+    // While searching, a group with no matches hides itself.
+    if (!query || groups.active.length) renderSection(wrap, "active", "To do", groups.active,
+      "Tap your box when you have done a quest. A quest moves down once all three of you have ticked it.", true);
+    if (!query || groups.completed.length) renderSection(wrap, "completed", "Completed — claim your reward", groups.completed,
+      "All three of you did these. Tap Claim reward once you have picked the reward up from the guild.", false);
+    if (!query || groups.claimed.length) renderSection(wrap, "claimed", "Reward claimed", groups.claimed,
+      "Done and dusted — rewards collected.", false);
+  }
 }
 
 $("add-form").addEventListener("submit", function (e) {
@@ -789,6 +839,18 @@ clearBtn.addEventListener("click", function () {
   render();
 });
 
+// ---- Search ----
+$("search-input").addEventListener("input", function () {
+  searchQuery = $("search-input").value;
+  render();
+});
+$("search-clear").addEventListener("click", function () {
+  searchQuery = "";
+  $("search-input").value = "";
+  render();
+  $("search-input").focus();
+});
+
 // ---- Export & Import ----
 // The export is a plain JSON snapshot of the whole app state, so it
 // round-trips exactly and Spike can rebuild the canonical version from
@@ -806,6 +868,37 @@ clearBtn.addEventListener("click", function () {
 // xp/currency keep their exact value: a number is a written amount, a
 // string is board wording (including a bare "▲"/"◆" for guild-awarded),
 // null means no reward of that type.
+
+// migrateExport — the single route every import goes through (importState
+// below and any future import path). It takes a parsed JSON value and
+// returns either {payload} with the normalized export, or {error} with a
+// message safe to show the user. Validation failures never touch state.
+//
+// COMPATIBILITY RULE (permanent): export format v1 is stable and is
+// accepted forever. A future format change bumps formatVersion and adds
+// a migration branch here that converts that version down to the shape
+// importState expects — the importer keeps accepting every older
+// version, so a format change never orphans an old export file. The
+// same rule holds for the localStorage save key: a future key bump must
+// migrate existing ticks/progress (as v2 -> v3 did), never drop them.
+function migrateExport(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { error: "That file isn't a Dice Knights export — nothing was changed." };
+  }
+  if (data.app !== "dice-knights") {
+    return { error: "That file isn't a Dice Knights export — nothing was changed." };
+  }
+  if (data.formatVersion === 1) {
+    if (!Array.isArray(data.quests)) {
+      return { error: "That export is missing its quest list — nothing was changed." };
+    }
+    return { payload: data };
+  }
+  if (typeof data.formatVersion === "number" && data.formatVersion > 1) {
+    return { error: "That export is from a newer version of Dice Knights — nothing was changed." };
+  }
+  return { error: "That file isn't a Dice Knights export — nothing was changed." };
+}
 
 var shareTimer = null;
 function showShareMsg(text, isError) {
@@ -889,21 +982,12 @@ function exportState() {
   }
 }
 
-// Validates and applies an imported export. Never throws, and never
-// touches the current state when the file is invalid.
+// Applies an imported export. Never throws, and never touches the current
+// state when the file is invalid — all validation lives in migrateExport().
 function importState(data) {
-  if (!data || typeof data !== "object" || Array.isArray(data)) {
-    return { ok: false, message: "That file isn't a Dice Knights export — nothing was changed." };
-  }
-  if (data.app !== "dice-knights") {
-    return { ok: false, message: "That file isn't a Dice Knights export — nothing was changed." };
-  }
-  if (data.formatVersion !== 1) {
-    return { ok: false, message: "That export is from a newer version of Dice Knights — nothing was changed." };
-  }
-  if (!Array.isArray(data.quests)) {
-    return { ok: false, message: "That export is missing its quest list — nothing was changed." };
-  }
+  var migrated = migrateExport(data);
+  if (migrated.error) return { ok: false, message: migrated.error };
+  data = migrated.payload;
 
   // Canonical board quests by id, for matching non-custom entries.
   var canonical = {};

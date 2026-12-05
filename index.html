@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2a1a4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Dice Knights — Family Quest Log</title>
 <style>
   * { box-sizing: border-box; }
@@ -96,6 +98,7 @@
     border-bottom: 2px solid #c9a227;
     font-weight: 800; color: #f2d06b;
   }
+  .colhead.static { position: static; }
   .colhead-text { flex: 1; font-size: 16px; }
   .tick-cell {
     flex: 0 0 auto; width: 46px;
@@ -103,8 +106,8 @@
     font-size: 14px; text-align: center;
   }
 
-  h2.board-title { font-size: 21px; color: #f2d06b; margin: 18px 4px 4px; }
-  .board-sub { font-size: 14px; color: #b9abd6; margin: 0 4px 12px; }
+  h2.group-title { font-size: 21px; color: #f2d06b; margin: 18px 4px 4px; }
+  .group-sub { font-size: 14px; color: #b9abd6; margin: 0 4px 12px; }
 
   ul.quests { list-style: none; margin: 0; padding: 0; }
   li.quest {
@@ -117,8 +120,14 @@
   li.quest.some-done { background: #efe3b8; border-color: #c9a227; }
   li.quest.all-done { background: #e6d9a8; border-color: #c9a227; }
   li.quest.all-done .qtext { text-decoration: line-through; opacity: .65; }
+  li.quest.claimed { background: #ded2ac; }
   .qmain { flex: 1; min-width: 0; }
   .qtext { font-size: 17px; line-height: 1.35; }
+  .qtext .board-tag {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    color: #6b5290; border: 1px solid #6b5290; border-radius: 999px;
+    padding: 1px 7px; margin-left: 6px; vertical-align: 2px;
+  }
   .qtext .custom-tag {
     display: inline-block; font-size: 11px; font-weight: 700;
     color: #6b5290; border: 1px solid #6b5290; border-radius: 999px;
@@ -132,13 +141,54 @@
     margin-left: 8px; vertical-align: 2px;
   }
   button.del.armed { background: #a33; color: #fff; }
+
   .rewards { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .rewards button { font-family: inherit; }
   .badge {
     font-size: 14px; font-weight: 800; white-space: nowrap;
     border-radius: 999px; padding: 4px 10px;
+    border: none; cursor: pointer;
   }
   .badge.xp { background: #c9a227; color: #241640; }
   .badge.cur { background: #6b3fa0; color: #fff; }
+  .badge.add {
+    background: transparent; color: #6b5290;
+    border: 2px dashed #6b5290;
+  }
+  .reward-edit { display: inline-flex; gap: 5px; align-items: center; }
+  .reward-edit input {
+    width: 64px; min-height: 40px;
+    font-size: 17px; text-align: center;
+    border: 2px solid #c9a227; border-radius: 8px;
+    background: #fff; color: #241640;
+  }
+  .reward-edit button {
+    width: 40px; height: 40px; border-radius: 10px;
+    font-size: 18px; font-weight: 900; cursor: pointer;
+  }
+  .re-save { border: 2px solid #2e7d32; background: #2e7d32; color: #fff; }
+  .re-clear { border: 2px solid #a33; background: #fff; color: #a33; }
+
+  .diff { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+  .diff-label { font-size: 13px; font-weight: 700; color: #6b5290; }
+  .diff-btn {
+    width: 40px; height: 40px; border-radius: 10px;
+    border: 2px solid #6b5290; background: #fff; color: #241640;
+    font-size: 20px; font-weight: 900; cursor: pointer; line-height: 1;
+  }
+  .diff-btn:disabled { opacity: .35; }
+  .diff-num { min-width: 30px; text-align: center; font-size: 18px; font-weight: 800; }
+
+  button.claim-btn {
+    display: block; width: 100%; min-height: 48px; margin-top: 10px;
+    font-size: 16px; font-weight: 800;
+    background: #c9a227; color: #241640;
+    border: none; border-radius: 10px; cursor: pointer;
+  }
+  button.claim-btn.done {
+    background: transparent; border: 2px solid #6b3fa0; color: #6b3fa0;
+  }
+
   .ticks { flex: 0 0 auto; display: flex; align-items: flex-start; }
   input[type="checkbox"].box {
     appearance: none; -webkit-appearance: none;
@@ -203,13 +253,10 @@
     <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
     <p class="progress-label" id="progress-label"></p>
   </div>
-  <p class="note">▲ and ◆ without a number are awarded by the guild when you hand the quest in — they don&rsquo;t add to the totals above, only written amounts do.</p>
+  <p class="note">Tap a reward (▲/◆) or the difficulty to change it. Quests are sorted easiest (1) to hardest (10). ▲ and ◆ without a number are awarded by the guild when you hand the quest in — they don&rsquo;t add to the totals, only written amounts do.</p>
 </header>
 
 <main>
-  <div class="colhead" id="colhead">
-    <div class="colhead-text">Quest</div>
-  </div>
   <div id="quest-list"></div>
 
   <section class="add" aria-label="Add a new quest">
@@ -236,31 +283,20 @@
 
   <footer class="grownups">
     <button id="clear-btn" type="button">Clear saved progress</button>
-    <p>Grown-ups only — this wipes every tick and every quest you added. The 124 board quests stay in the log.</p>
+    <p>Grown-ups only — this wipes every tick, reward and difficulty change, and every quest you added. The 124 board quests stay in the log.</p>
   </footer>
 </main>
 
 <script>
 "use strict";
-var SAVE_KEY = "dice-knights-progress-v2";
+var SAVE_KEY = "dice-knights-progress-v3";
+var OLD_KEY = "dice-knights-progress-v2";
+var DEFAULT_DIFFICULTY = 5;
 var BOARDS = [{"full": "Board 1 – Guild of Calamitous Intent", "short": "Guild of Calamitous Intent"}, {"full": "Board 2 – \"Quests!\" (outdoor)", "short": "Quests!"}, {"full": "Board 3 – \"Quests!\" (second outdoor)", "short": "Quests!"}];
 var PLAYERS = [{"key": "edd", "name": "Edd", "role": "Bladesinger · tank"}, {"key": "heather", "name": "Heather", "role": "Divine Soul · healer"}, {"key": "charlie", "name": "Charlie", "role": "Draconic · dragon DPS"}];
 var QUESTS = [{"quest": "IRL Strength Quests — Lvl 1: Do 10 each Pushups, Situps, Squats", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "IRL Strength Quests — Lvl 2: Do 20 each Pushups, Situps, Squats", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "IRL Strength Quests — Lvl 3: Do 40 each Pushups, Situps, Squats", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "IRL Strength Quests — Master: Do 80 each Pushups, Situps, Squats", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "IRL Agility Quests — Lvl 1: While standing on one foot, write your name with your non-dominant hand, legibly", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "IRL Agility Quests — Lvl 2: Beat the Dexterity game on easy mode", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "IRL Agility Quests — Lvl 3: Learn and perform the Circle & Cross", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "IRL Agility Quests — Master: Beat the Dexterity game on hard mode", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "IRL Mind Quests — Lvl 1: Answer the starting riddle", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "IRL Mind Quests — Lvl 2: Solve a Simple Blacksmith Puzzle", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "IRL Mind Quests — Lvl 3: Finish the Magi's Labyrinth", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "IRL Mind Quests — Master: Solve the Hard Blacksmith Puzzle", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Find the balancing Rosie & complete his tasks", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "WARRIORS! — Name 5 Famous Masters of Combat from 5 Realms or Legends", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "ROGUES! — Name 5 Famous Scoundrels from 5 Realms or Legends", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "MAGES! — Name 5 Famous Archmagi from 5 Realms or Legends", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Name Deities from different Pantheons", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Can you learn the 5 facts about Talhein?", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Mi Favret Drink — Talhein note: \"Mi Favret Drink iz teh Dew from Eh Mountain\"", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Touch grass", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Ha-Yah!", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Escape Rooms — prove how great our heroes are by Escaping!", "xp": "2 (attempt) / 3 (succeed) + \"Exalted\"", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Teamwork makes the dream work! — Team up with another party / solo player", "xp": "+1 extra XP on 1 quest", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Discover your favorite flavor at Sir-Salsa-lot", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Test your Charisma at Celtic Leatherworks", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Holzbecher Eber's Wood — can you find his sword in the stone?", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Hat and Mustache — share with them your best dad joke!", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Seek the tallest rose seller and withstand your PUN-ishment", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Find the tallest member of the Shire and get the highest of 5's", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Cheese fortune teller — find out where she gets her Cheese", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Raben- Metalsmything note [partly obscured] — metalsmithing challenge for brave adventurers", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Easy XP Zone — Follow on Facebook: Dice Knight Adventures", "xp": 1, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Easy XP Zone — Follow on Instagram: Dice Knight Adventures", "xp": 1, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Easy XP Zone — Join the Email list: send an email to DiceKnightsSouth@gmail.com", "xp": 1, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"quest": "Show us a portrait of yourself with a bird of prey!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Tip a Busker!", "xp": 1, "currency": 3, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Learn the Warrior's Prayer", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "The Siren at Sword Master's Challenge — bring her a token of home", "xp": "▲▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Visit Hat and Mustache — seek the hidden duck!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Rumors — the fabled \"Meade Maze\": ask the Souvenir booth about it", "xp": null, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Like @HeartwoodCelts on the book of faces!", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Get advice on hygiene from the Washing Well Wenches", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "What food is best in the Shire?", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Do a Barrel Roll", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Tell us the favorite THING you've ever seen at an RPG or Gaming Shop!", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Can you sink your foes at Man the Cannons?", "xp": 2, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Adventuring is dangerous! — Tell us that you know where to find first aid!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Tell Pickles a joke!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Bring us Local Lore!", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "WANTED — Photographic evidence of a forest monster at LARF", "xp": null, "currency": 5, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Monster Hunting — Step 1: Search the Shire for any creatures hereabout. Report the location back here", "xp": "▲", "currency": "◆", "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Monster Hunting — Step 2: Acquire a Game Master to take your party out to confront the beast", "xp": "▲ + possible loot", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Bring Us... A Bigger Pinecone!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Bring the guild a shiny rock", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "What is the Potato Lady's Favorite drink?", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Roll a Natural 20", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "We are a time traveling Guild... Tell us what year we are. WHAT YEAR IS IT?", "xp": null, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Follow @BugsyTomes on the grams of insta!", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Tell us who rules these lands!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "WATCH YE A SHOW — and recite to us your favorite part", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Grovel for nobility! (It makes the Guild look good)", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Find the Foxy Bard and try to guess a language he doesn't know a song in", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Seek the Spoonish Queen's Guard and challenge him to a Battle of wits", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "A certain guild staying with the forge — go learn more", "xp": null, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Rule, not a quest — Pickpocketing is strictly prohibited within 10' of the hall", "xp": null, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"quest": "Apothecary at Living History Lane — tell them what ails you", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Hug a tree! (It keeps the Druids happy)", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Rule / reward note — Temperance and the witch burning: if chosen to be burned as a witch you may take 1 level 1 Spell from the mage tree (once per character)", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Bring Us a Piece of the Sun!", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Tell Temperance Belowe to have a beautiful day", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Have Temperance Belowe tell you their favorite Bible story", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Beasts and Baubles — a riddle for brave adventurers", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Visit Lizard Queen Leather [name partly obscured] — ask how to become the creature of your dreams", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Blackstone's Bath & Boutique — Slimes infestation in the bathhouse: help eradicate this nuisance", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "WANTED — WALDO: photographic evidence at Louisiana Ren Fest", "xp": null, "currency": 10, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Who are the knights in the jousting tournament & what are the names of their steeds?", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Elemental Badges at the Sword Master's Challenge", "xp": "2 + [further reward partly obscured]", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Star Crescent Casting — has gnome friends! How many?", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Thieves Guild — what is the most expensive item in the shire?", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Learn about the recorder from Andrew McKee", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Florify a modern song + sing it to a guild master", "xp": 2, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Make An Art. Show the Guild", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Show a Guildmaster your best dance moves", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Roll the CURSED Dice — If You Dare!", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Talhein note — the bear and the knife: \"I Faut Eh Bear With Eh Nife Onc. Teh Bear Had teh Nife\"", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Woo Bubbles", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Test your mettle with the blade at the Sword Master's Challenge", "xp": "2 (or Weapon Training)", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Necrosa — fun fact about your favorite animal!", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Tell us a Happy Pet Story", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Raven Wolf Pirate Academy — will teach you how to throw!", "xp": 2, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "WATCH THE BATTLES OF ORDO and tell us the names of the winners!", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Guinea pig challenge strip [partly obscured] — Guinea pig challenge and taming a Jelly Fish", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Tip a busker (Board 3)", "xp": "▲", "currency": "◆", "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Find ye the furthest point from the guild hall and journey there!", "xp": 2, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Visit Imaginarian Adoptorian and learn to properly pet a dragon", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Dragon's Hoard — origin of a word [partly obscured] (reads as Candy / Curdy)", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Writer's block — write a poem with William Shakespeare", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Try to catch a problem at the Dripping Dog Inn [partly obscured]", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Notice — SHIRE PATROL 1:00. Raid! 3:30", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Follow @HeartwoodCelts on the grams of insta! (Board 3)", "xp": null, "currency": 1, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Hail Hydrate or perish", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Artistic Faces — wishes to see entertainment. See what song and dance they desire", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Hook & Chain — Squidlets! How long does it take to make one?", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "WANTED — Mandalorian: photographic evidence", "xp": null, "currency": 5, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Show Twig your best impression of a tree", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Hop merrily to the Lakeview Stage and back! [first word partly cut off]", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "House of Ordo — try on some Combat Gear! Bring us a self portrait", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Bring a Bone Shaped Rock to Zil at Twilight Wisp", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Treasure & Loot — seek out hidden chests marked with a !", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Angry Rooster Woodworks — seeking talented models! Inquire within!", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Think up 3 Intelligent questions about Leather — for Inner Beast", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Brooke Birch Tea Shoppe — help performing the \"Sacred song & dance!!\"", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Talhein note — \"Mi Hat iz Stol[en]\"", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Get in the JAR! Make a stranger laugh — tell us the tale", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Social media posts that tag @Dice Knight Adventures", "xp": 1, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Past Tyme Perfumerie — find out their two most commonly sold scents", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Get advice from the Lord & Lady Mayor", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Star Crescent Casting — tell us a Story of a Gargoyle", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Tell us about a Book you are reading", "xp": null, "currency": "◆", "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Mischief at Fairy Garden Sweets — the guild needs you to investigate", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Find \"Death the Faerie\" and present a Rose", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Learn how to shimmey from Pandorium Belly dancers", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Black Mountain Clothier — find out where the [word reads as mongles] get their fabric", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"quest": "Andrew the Crier strip [cut off at edge]", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}];
 
 function $(id) { return document.getElementById(id); }
-
-function rewardBadge(kind, value) {
-  if (value === null || value === undefined || value === "") return "";
-  var label;
-  if (typeof value === "number") {
-    label = (kind === "xp" ? "▲ " : "◆ ") + value;
-  } else {
-    var s = String(value);
-    if (/^\d/.test(s)) label = (kind === "xp" ? "▲ " : "◆ ") + s;
-    else label = s;
-  }
-  return '<span class="badge ' + (kind === "xp" ? "xp" : "cur") + '">' + escapeHtml(label) + "</span>";
-}
 
 function escapeHtml(s) {
   return String(s)
@@ -268,18 +304,38 @@ function escapeHtml(s) {
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-function defaultState() { return { done: {}, custom: [] }; }
+function defaultState() { return { done: {}, custom: [], edits: {}, claimed: {} }; }
+
+function normalizeState(st) {
+  if (!st || typeof st !== "object") return defaultState();
+  if (!st.done || typeof st.done !== "object") st.done = {};
+  if (!Array.isArray(st.custom)) st.custom = [];
+  if (!st.edits || typeof st.edits !== "object") st.edits = {};
+  if (!st.claimed || typeof st.claimed !== "object") st.claimed = {};
+  return st;
+}
 
 function loadState() {
   try {
     var raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return defaultState();
-    var st = JSON.parse(raw);
-    if (!st || typeof st !== "object") return defaultState();
-    if (!st.done || typeof st.done !== "object") st.done = {};
-    if (!Array.isArray(st.custom)) st.custom = [];
-    return st;
-  } catch (e) { return defaultState(); }
+    if (raw) return normalizeState(JSON.parse(raw));
+    // First run of the new version: carry v2 ticks and added quests over,
+    // and persist the migrated state under the v3 key right away so the
+    // migration is durable even if nothing is tapped afterwards.
+    var oldRaw = localStorage.getItem(OLD_KEY);
+    if (oldRaw) {
+      var v2 = JSON.parse(oldRaw);
+      var migrated = {
+        done: (v2 && typeof v2.done === "object") ? v2.done : {},
+        custom: (v2 && Array.isArray(v2.custom)) ? v2.custom : [],
+        edits: {},
+        claimed: {}
+      };
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(migrated)); } catch (e) {}
+      return migrated;
+    }
+  } catch (e) {}
+  return defaultState();
 }
 
 function saveState() {
@@ -287,22 +343,48 @@ function saveState() {
 }
 
 var state = loadState();
+var editingReward = null; // {id, kind} while a reward is being edited
+var editToken = 0;        // guards the blur-cancel timer against quick re-opens
+var editActionTaken = false;
+
+function boardIndex(fullName) {
+  for (var i = 0; i < BOARDS.length; i++) if (BOARDS[i].full === fullName) return i;
+  return 0;
+}
 
 function allQuests() {
   var out = [];
   QUESTS.forEach(function (q, i) {
     var b = boardIndex(q.board);
-    out.push({ id: "b" + b + "-" + i, board: b, quest: q.quest, xp: q.xp, currency: q.currency, custom: false });
+    out.push({ id: "b" + b + "-" + i, board: b, order: i, quest: q.quest, xp: q.xp, currency: q.currency, custom: false });
   });
-  state.custom.forEach(function (c) {
-    out.push({ id: c.id, board: c.board, quest: c.quest, xp: c.xp, currency: c.currency, custom: true });
+  state.custom.forEach(function (c, ci) {
+    out.push({ id: c.id, board: c.board, order: 50000 + ci, quest: c.quest, xp: c.xp, currency: c.currency, custom: true });
   });
   return out;
 }
 
-function boardIndex(fullName) {
-  for (var i = 0; i < BOARDS.length; i++) if (BOARDS[i].full === fullName) return i;
-  return 0;
+function editFor(id) {
+  var e = state.edits[id];
+  return (e && typeof e === "object") ? e : null;
+}
+
+// Effective values: the board/custom base, overridden by any user edit.
+function effValue(q, kind) {
+  var e = editFor(q.id);
+  if (e && (kind in e)) return e[kind];
+  return q[kind];
+}
+function effDiff(q) {
+  var e = editFor(q.id);
+  if (e && typeof e.difficulty === "number") return e.difficulty;
+  return DEFAULT_DIFFICULTY;
+}
+function setEdit(id, field, value) {
+  var e = state.edits[id];
+  if (!e || typeof e !== "object") { e = {}; state.edits[id] = e; }
+  e[field] = value;
+  saveState();
 }
 
 function numericValue(v) { return (typeof v === "number") ? v : 0; }
@@ -319,25 +401,290 @@ function tickCount(id) {
   return n;
 }
 
+function statusOf(q) {
+  if (tickCount(q.id) < PLAYERS.length) return "active";
+  return state.claimed[q.id] ? "claimed" : "completed";
+}
+
+function rewardLabel(kind, value) {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value === "number") return (kind === "xp" ? "▲ " : "◆ ") + value;
+  var s = String(value);
+  if (/^\d/.test(s)) return (kind === "xp" ? "▲ " : "◆ ") + s;
+  return s;
+}
+
+function rewardLeadingNumber(value) {
+  if (typeof value === "number") return value;
+  if (typeof value === "string") {
+    var m = value.match(/^\d+/);
+    return m ? parseInt(m[0], 10) : "";
+  }
+  return "";
+}
+
+function buildRewardEditor(q, kind, val) {
+  var wrap = document.createElement("span");
+  wrap.className = "reward-edit";
+  var input = document.createElement("input");
+  input.type = "number";
+  input.min = "0"; input.max = "99"; input.step = "1";
+  input.setAttribute("inputmode", "numeric");
+  input.setAttribute("aria-label", (kind === "xp" ? "XP" : "Zenni") + " amount — leave empty for guild-awarded");
+  var lead = rewardLeadingNumber(val);
+  input.value = (lead === "" ? "" : String(lead));
+  wrap.appendChild(input);
+
+  var saveBtn = document.createElement("button");
+  saveBtn.type = "button"; saveBtn.className = "re-save"; saveBtn.textContent = "✓";
+  saveBtn.setAttribute("aria-label", "Save reward");
+  saveBtn.addEventListener("click", function () {
+    editActionTaken = true;
+    var raw = input.value.trim();
+    if (raw === "") setEdit(q.id, kind, kind === "xp" ? "▲" : "◆");
+    else setEdit(q.id, kind, Math.max(0, Math.min(99, parseInt(raw, 10) || 0)));
+    editingReward = null;
+    render();
+  });
+  wrap.appendChild(saveBtn);
+
+  var clearBtn = document.createElement("button");
+  clearBtn.type = "button"; clearBtn.className = "re-clear"; clearBtn.textContent = "✕";
+  clearBtn.setAttribute("aria-label", "Remove this reward");
+  clearBtn.addEventListener("click", function () {
+    editActionTaken = true;
+    setEdit(q.id, kind, null);
+    editingReward = null;
+    render();
+  });
+  wrap.appendChild(clearBtn);
+
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); editActionTaken = true; saveBtn.click(); }
+  });
+  input.addEventListener("blur", function () {
+    var tok = editToken;
+    setTimeout(function () {
+      if (tok === editToken && !editActionTaken) { editingReward = null; render(); }
+    }, 150);
+  });
+  setTimeout(function () { try { input.focus(); input.select(); } catch (e) {} }, 0);
+  return wrap;
+}
+
+function buildRow(q, status) {
+  var n = tickCount(q.id);
+  var li = document.createElement("li");
+  li.className = "quest" +
+    (status === "active" ? (n > 0 ? " some-done" : "") : " all-done" + (status === "claimed" ? " claimed" : ""));
+  li.id = "q-" + q.id;
+
+  var main = document.createElement("div");
+  main.className = "qmain";
+
+  var span = document.createElement("span");
+  span.className = "qtext";
+  span.textContent = q.quest;
+  var btag = document.createElement("span");
+  btag.className = "board-tag";
+  btag.textContent = "Board " + (q.board + 1);
+  span.appendChild(btag);
+  if (q.custom) {
+    var tag = document.createElement("span");
+    tag.className = "custom-tag";
+    tag.textContent = "yours";
+    span.appendChild(tag);
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "del";
+    del.textContent = "✕";
+    del.setAttribute("aria-label", "Remove this quest");
+    del.addEventListener("click", function () {
+      if (!del.classList.contains("armed")) {
+        del.classList.add("armed");
+        del.textContent = "?";
+        setTimeout(function () { del.classList.remove("armed"); del.textContent = "✕"; }, 3000);
+        return;
+      }
+      state.custom = state.custom.filter(function (c) { return c.id !== q.id; });
+      delete state.done[q.id];
+      delete state.edits[q.id];
+      delete state.claimed[q.id];
+      saveState(); render();
+    });
+    span.appendChild(del);
+  }
+  main.appendChild(span);
+
+  var rw = document.createElement("div");
+  rw.className = "rewards";
+  ["xp", "currency"].forEach(function (kind) {
+    if (editingReward && editingReward.id === q.id && editingReward.kind === kind) {
+      rw.appendChild(buildRewardEditor(q, kind, effValue(q, kind)));
+      return;
+    }
+    var label = rewardLabel(kind, effValue(q, kind));
+    var b = document.createElement("button");
+    b.type = "button";
+    if (label === null) {
+      b.className = "badge add";
+      b.textContent = kind === "xp" ? "+ ▲" : "+ ◆";
+      b.setAttribute("aria-label", "Add " + (kind === "xp" ? "XP" : "Zenni") + " reward");
+    } else {
+      b.className = "badge " + (kind === "xp" ? "xp" : "cur");
+      b.textContent = label;
+      b.setAttribute("aria-label", "Edit " + (kind === "xp" ? "XP" : "Zenni") + " reward: " + label);
+    }
+    b.addEventListener("click", function () {
+      editingReward = { id: q.id, kind: kind };
+      editToken++;
+      editActionTaken = false;
+      render();
+    });
+    rw.appendChild(b);
+  });
+  main.appendChild(rw);
+
+  var diff = document.createElement("div");
+  diff.className = "diff";
+  var dl = document.createElement("span");
+  dl.className = "diff-label";
+  dl.textContent = "Difficulty";
+  diff.appendChild(dl);
+  var minus = document.createElement("button");
+  minus.type = "button"; minus.className = "diff-btn"; minus.textContent = "−";
+  minus.setAttribute("aria-label", "Make easier");
+  minus.disabled = effDiff(q) <= 1;
+  minus.addEventListener("click", function () {
+    setEdit(q.id, "difficulty", Math.max(1, effDiff(q) - 1));
+    render();
+  });
+  diff.appendChild(minus);
+  var dn = document.createElement("span");
+  dn.className = "diff-num";
+  dn.textContent = effDiff(q);
+  diff.appendChild(dn);
+  var plus = document.createElement("button");
+  plus.type = "button"; plus.className = "diff-btn"; plus.textContent = "+";
+  plus.setAttribute("aria-label", "Make harder");
+  plus.disabled = effDiff(q) >= 10;
+  plus.addEventListener("click", function () {
+    setEdit(q.id, "difficulty", Math.min(10, effDiff(q) + 1));
+    render();
+  });
+  diff.appendChild(plus);
+  main.appendChild(diff);
+
+  if (status === "completed" || status === "claimed") {
+    var cb = document.createElement("button");
+    cb.type = "button";
+    cb.className = "claim-btn" + (status === "claimed" ? " done" : "");
+    cb.textContent = status === "completed" ? "🎉 Claim reward" : "✓ Reward claimed — tap to undo";
+    cb.addEventListener("click", function () {
+      if (status === "completed") state.claimed[q.id] = true;
+      else delete state.claimed[q.id];
+      saveState(); render();
+    });
+    main.appendChild(cb);
+  }
+
+  li.appendChild(main);
+
+  var ticks = document.createElement("div");
+  ticks.className = "ticks";
+  PLAYERS.forEach(function (p) {
+    var cell = document.createElement("div");
+    cell.className = "tick-cell";
+    var box = document.createElement("input");
+    box.type = "checkbox";
+    box.className = "box";
+    box.checked = !!ticksFor(q.id)[p.key];
+    box.setAttribute("aria-label", p.name + " — " + q.quest);
+    box.addEventListener("change", function () {
+      var t = state.done[q.id];
+      if (!t || typeof t !== "object") { t = {}; state.done[q.id] = t; }
+      if (box.checked) t[p.key] = true; else delete t[p.key];
+      if (!t.edd && !t.heather && !t.charlie) delete state.done[q.id];
+      if (tickCount(q.id) < PLAYERS.length) delete state.claimed[q.id];
+      saveState(); render();
+    });
+    cell.appendChild(box);
+    ticks.appendChild(cell);
+  });
+  li.appendChild(ticks);
+  return li;
+}
+
+function renderSection(wrap, key, title, quests, sub, sticky) {
+  var section = document.createElement("section");
+  section.className = "group";
+  section.setAttribute("aria-label", title);
+  var h = document.createElement("h2");
+  h.className = "group-title";
+  h.textContent = title + " (" + quests.length + ")";
+  section.appendChild(h);
+  var s = document.createElement("p");
+  s.className = "group-sub";
+  s.textContent = sub;
+  section.appendChild(s);
+
+  var head = document.createElement("div");
+  head.className = "colhead" + (sticky ? "" : " static");
+  var ht = document.createElement("div");
+  ht.className = "colhead-text";
+  ht.textContent = "Quest";
+  head.appendChild(ht);
+  PLAYERS.forEach(function (p) {
+    var cell = document.createElement("div");
+    cell.className = "tick-cell";
+    cell.textContent = p.name;
+    head.appendChild(cell);
+  });
+  section.appendChild(head);
+
+  var ul = document.createElement("ul");
+  ul.className = "quests";
+  if (!quests.length) {
+    var empty = document.createElement("li");
+    empty.className = "empty";
+    empty.textContent = key === "active" ? "Nothing left to do — nice work!" : "Nothing here yet.";
+    ul.appendChild(empty);
+  } else {
+    quests.forEach(function (q) { ul.appendChild(buildRow(q, key)); });
+  }
+  section.appendChild(ul);
+  wrap.appendChild(section);
+}
+
+function sortGroup(arr) {
+  arr.sort(function (a, b) {
+    var d = effDiff(a) - effDiff(b);
+    if (d) return d;
+    if (a.board !== b.board) return a.board - b.board;
+    return a.order - b.order;
+  });
+}
+
 function render() {
   var list = allQuests();
   var total = list.length;
 
-  // Per-player tallies.
   var per = {};
   PLAYERS.forEach(function (p) { per[p.key] = { done: 0, xp: 0, cur: 0 }; });
   var famDone = 0, famXp = 0, famCur = 0;
   list.forEach(function (q) {
     var t = ticksFor(q.id);
     var any = false;
+    var xp = numericValue(effValue(q, "xp"));
+    var cur = numericValue(effValue(q, "currency"));
     PLAYERS.forEach(function (p) {
       if (t[p.key]) {
         any = true;
         per[p.key].done++;
-        per[p.key].xp += numericValue(q.xp);
-        per[p.key].cur += numericValue(q.currency);
-        famXp += numericValue(q.xp);
-        famCur += numericValue(q.currency);
+        per[p.key].xp += xp;
+        per[p.key].cur += cur;
+        famXp += xp;
+        famCur += cur;
       }
     });
     if (any) famDone++;
@@ -365,106 +712,20 @@ function render() {
   $("progress-fill").style.width = pct + "%";
   $("progress-label").textContent = pct + "% of the quest log complete (by anyone in the party)";
 
-  // Sticky column header: one tick column per player.
-  var colhead = $("colhead");
-  colhead.querySelectorAll(".tick-cell").forEach(function (el) { el.remove(); });
-  PLAYERS.forEach(function (p) {
-    var cell = document.createElement("div");
-    cell.className = "tick-cell";
-    cell.textContent = p.name;
-    colhead.appendChild(cell);
-  });
+  var groups = { active: [], completed: [], claimed: [] };
+  list.forEach(function (q) { groups[statusOf(q)].push(q); });
+  sortGroup(groups.active);
+  sortGroup(groups.completed);
+  sortGroup(groups.claimed);
 
   var wrap = $("quest-list");
   wrap.innerHTML = "";
-  BOARDS.forEach(function (b, bi) {
-    var h = document.createElement("h2");
-    h.className = "board-title";
-    h.textContent = b.full;
-    wrap.appendChild(h);
-    var sub = document.createElement("p");
-    sub.className = "board-sub";
-    sub.textContent =
-      bi === 0 ? "The guild board." :
-      bi === 1 ? "The first outdoor board." :
-      "The second outdoor board.";
-    wrap.appendChild(sub);
-
-    var ul = document.createElement("ul");
-    ul.className = "quests";
-    var boardQuests = list.filter(function (q) { return q.board === bi; });
-    if (!boardQuests.length) {
-      ul.innerHTML = '<li class="empty">No quests in this log yet.</li>';
-    }
-    boardQuests.forEach(function (q) {
-      var n = tickCount(q.id);
-      var li = document.createElement("li");
-      li.className = "quest" + (n === PLAYERS.length ? " all-done" : n > 0 ? " some-done" : "");
-      li.id = "q-" + q.id;
-
-      var main = document.createElement("div");
-      main.className = "qmain";
-      var span = document.createElement("span");
-      span.className = "qtext";
-      span.textContent = q.quest;
-      if (q.custom) {
-        var tag = document.createElement("span");
-        tag.className = "custom-tag";
-        tag.textContent = "yours";
-        span.appendChild(tag);
-        var del = document.createElement("button");
-        del.type = "button";
-        del.className = "del";
-        del.textContent = "✕";
-        del.setAttribute("aria-label", "Remove this quest");
-        del.addEventListener("click", function () {
-          if (!del.classList.contains("armed")) {
-            del.classList.add("armed");
-            del.textContent = "?";
-            setTimeout(function () { del.classList.remove("armed"); del.textContent = "✕"; }, 3000);
-            return;
-          }
-          state.custom = state.custom.filter(function (c) { return c.id !== q.id; });
-          delete state.done[q.id];
-          saveState(); render();
-        });
-        span.appendChild(del);
-      }
-      main.appendChild(span);
-      var badges = rewardBadge("xp", q.xp) + rewardBadge("cur", q.currency);
-      if (badges) {
-        var rw = document.createElement("div");
-        rw.className = "rewards";
-        rw.innerHTML = badges;
-        main.appendChild(rw);
-      }
-      li.appendChild(main);
-
-      var ticks = document.createElement("div");
-      ticks.className = "ticks";
-      PLAYERS.forEach(function (p) {
-        var cell = document.createElement("div");
-        cell.className = "tick-cell";
-        var box = document.createElement("input");
-        box.type = "checkbox";
-        box.className = "box";
-        box.checked = !!ticksFor(q.id)[p.key];
-        box.setAttribute("aria-label", p.name + " — " + q.quest);
-        box.addEventListener("change", function () {
-          var t = state.done[q.id];
-          if (!t || typeof t !== "object") { t = {}; state.done[q.id] = t; }
-          if (box.checked) t[p.key] = true; else delete t[p.key];
-          if (!t.edd && !t.heather && !t.charlie) delete state.done[q.id];
-          saveState(); render();
-        });
-        cell.appendChild(box);
-        ticks.appendChild(cell);
-      });
-      li.appendChild(ticks);
-      ul.appendChild(li);
-    });
-    wrap.appendChild(ul);
-  });
+  renderSection(wrap, "active", "To do", groups.active,
+    "Tap your box when you have done a quest. A quest moves down once all three of you have ticked it.", true);
+  renderSection(wrap, "completed", "Completed — claim your reward", groups.completed,
+    "All three of you did these. Tap Claim reward once you have picked the reward up from the guild.", false);
+  renderSection(wrap, "claimed", "Reward claimed", groups.claimed,
+    "Done and dusted — rewards collected.", false);
 }
 
 $("add-form").addEventListener("submit", function (e) {
@@ -493,7 +754,7 @@ clearBtn.addEventListener("click", function () {
   if (!clearArmed) {
     clearArmed = true;
     clearBtn.classList.add("armed");
-    clearBtn.textContent = "Tap again to wipe all ticks and added quests";
+    clearBtn.textContent = "Tap again to wipe all ticks, edits and added quests";
     setTimeout(function () {
       clearArmed = false;
       clearBtn.classList.remove("armed");
@@ -502,6 +763,7 @@ clearBtn.addEventListener("click", function () {
     return;
   }
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  try { localStorage.removeItem(OLD_KEY); } catch (e) {}
   state = defaultState();
   clearArmed = false;
   clearBtn.classList.remove("armed");
@@ -519,6 +781,16 @@ BOARDS.forEach(function (b, i) {
 });
 
 render();
+
+// Offline: register the service worker so the app installs and opens with
+// no signal. No-op on file:// (registration rejects there) and old browsers.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    try {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    } catch (e) {}
+  });
+}
 </script>
 </body>
 </html>

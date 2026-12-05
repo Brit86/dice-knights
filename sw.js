@@ -7,7 +7,7 @@
  * version — the old cache is deleted on activate and the new shell is
  * cached the next time the app loads online.
  */
-var CACHE = "dice-knights-v4";
+var CACHE = "dice-knights-v5";
 
 var APP_SHELL = [
   "./",

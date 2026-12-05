@@ -88,6 +88,18 @@
   .progress-label { text-align: center; font-size: 14px; color: #d9cdf0; margin: 6px 0 0; }
   .note { max-width: 640px; margin: 8px auto 0; padding: 0 14px 4px; font-size: 13px; color: #b9abd6; text-align: center; }
 
+  .share-row { display: flex; gap: 10px; justify-content: center; margin: 12px auto 0; max-width: 640px; }
+  .share-btn {
+    min-height: 48px; padding: 10px 22px;
+    font-size: 16px; font-weight: 800;
+    background: #c9a227; color: #241640;
+    border: none; border-radius: 12px; cursor: pointer;
+  }
+  .share-btn.alt { background: transparent; color: #f2d06b; border: 2px solid #c9a227; }
+  .share-msg { max-width: 640px; margin: 8px auto 0; padding: 0 14px; font-size: 14px; text-align: center; min-height: 20px; }
+  .share-msg.ok { color: #9be09b; }
+  .share-msg.err { color: #ff9d9d; }
+
   main { max-width: 720px; margin: 0 auto; padding: 12px 12px 40px; }
 
   .colhead {
@@ -253,6 +265,12 @@
     <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
     <p class="progress-label" id="progress-label"></p>
   </div>
+  <div class="share-row">
+    <button class="share-btn" id="export-btn" type="button">⬇ Export</button>
+    <button class="share-btn alt" id="import-btn" type="button">⬆ Import</button>
+    <input type="file" id="import-file" accept=".json,application/json" hidden>
+  </div>
+  <p class="share-msg" id="share-msg" role="status" aria-live="polite"></p>
   <p class="note">Tap a reward (▲/◆) or the difficulty to change it. Quests are sorted easiest (1) to hardest (10). ▲ and ◆ without a number are awarded by the guild when you hand the quest in — they don&rsquo;t add to the totals, only written amounts do.</p>
 </header>
 
@@ -769,6 +787,251 @@ clearBtn.addEventListener("click", function () {
   clearBtn.classList.remove("armed");
   clearBtn.textContent = "Clear saved progress";
   render();
+});
+
+// ---- Export & Import ----
+// The export is a plain JSON snapshot of the whole app state, so it
+// round-trips exactly and Spike can rebuild the canonical version from
+// it later (edited rewards, difficulties, added quests).
+//
+// {
+//   "app": "dice-knights", "formatVersion": 1,
+//   "exportedAt": "<ISO timestamp>",
+//   "quests": [{ "id", "quest", "board" (full board name),
+//                "xp": number|string|null, "currency": number|string|null,
+//                "difficulty": 1-10, "custom": true|false }],
+//   "ticks": { "edd": [ids], "heather": [ids], "charlie": [ids] },
+//   "claimed": [ids]
+// }
+// xp/currency keep their exact value: a number is a written amount, a
+// string is board wording (including a bare "▲"/"◆" for guild-awarded),
+// null means no reward of that type.
+
+var shareTimer = null;
+function showShareMsg(text, isError) {
+  var el = $("share-msg");
+  el.textContent = text;
+  el.className = "share-msg" + (isError ? " err" : " ok");
+  if (shareTimer) clearTimeout(shareTimer);
+  shareTimer = setTimeout(function () {
+    el.textContent = "";
+    el.className = "share-msg";
+  }, 12000);
+}
+
+function boardIndexFromName(name) {
+  if (typeof name === "number") return (name >= 0 && name < BOARDS.length) ? name : 0;
+  if (typeof name !== "string") return 0;
+  for (var i = 0; i < BOARDS.length; i++) {
+    if (BOARDS[i].full === name || BOARDS[i].short === name) return i;
+  }
+  var m = name.match(/Board\s*(\d+)/i);
+  if (m) {
+    var n = parseInt(m[1], 10) - 1;
+    if (n >= 0 && n < BOARDS.length) return n;
+  }
+  return 0;
+}
+
+function exportState() {
+  try {
+    var list = allQuests();
+    var questIds = {};
+    list.forEach(function (q) { questIds[q.id] = true; });
+    var ticks = { edd: [], heather: [], charlie: [] };
+    Object.keys(state.done || {}).forEach(function (id) {
+      if (!questIds[id]) return;
+      var t = state.done[id] || {};
+      PLAYERS.forEach(function (p) { if (t[p.key]) ticks[p.key].push(id); });
+    });
+    var claimed = Object.keys(state.claimed || {}).filter(function (id) { return questIds[id]; });
+    var payload = {
+      app: "dice-knights",
+      formatVersion: 1,
+      exportedAt: new Date().toISOString(),
+      quests: list.map(function (q) {
+        var xp = effValue(q, "xp");
+        var cur = effValue(q, "currency");
+        return {
+          id: q.id,
+          quest: q.quest,
+          board: BOARDS[q.board].full,
+          xp: (xp === undefined ? null : xp),
+          currency: (cur === undefined ? null : cur),
+          difficulty: effDiff(q),
+          custom: !!q.custom
+        };
+      }),
+      ticks: ticks,
+      claimed: claimed
+    };
+    var json = JSON.stringify(payload, null, 2);
+    var now = new Date();
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    var fname = "dice-knights-" + now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + ".json";
+    var blob = new Blob([json], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1000);
+    var customCount = list.filter(function (q) { return q.custom; }).length;
+    showShareMsg("Exported " + list.length + " quests" +
+      (customCount ? " (" + customCount + " added by you)" : "") +
+      " — saved as " + fname + ". Share the file with Spike to update the main version.", false);
+  } catch (e) {
+    showShareMsg("Export failed — nothing was changed. (" + (e && e.message ? e.message : "unknown error") + ")", true);
+  }
+}
+
+// Validates and applies an imported export. Never throws, and never
+// touches the current state when the file is invalid.
+function importState(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { ok: false, message: "That file isn't a Dice Knights export — nothing was changed." };
+  }
+  if (data.app !== "dice-knights") {
+    return { ok: false, message: "That file isn't a Dice Knights export — nothing was changed." };
+  }
+  if (data.formatVersion !== 1) {
+    return { ok: false, message: "That export is from a newer version of Dice Knights — nothing was changed." };
+  }
+  if (!Array.isArray(data.quests)) {
+    return { ok: false, message: "That export is missing its quest list — nothing was changed." };
+  }
+
+  // Canonical board quests by id, for matching non-custom entries.
+  var canonical = {};
+  QUESTS.forEach(function (q, i) {
+    canonical["b" + boardIndex(q.board) + "-" + i] = q;
+  });
+
+  var newCustom = [];
+  var newEdits = {};
+  var seenIds = {};
+  var imported = 0, customCount = 0, skipped = 0;
+
+  data.quests.forEach(function (entry) {
+    if (!entry || typeof entry !== "object" ||
+        typeof entry.id !== "string" || typeof entry.quest !== "string") {
+      skipped++;
+      return;
+    }
+    var diff = (typeof entry.difficulty === "number" && isFinite(entry.difficulty))
+      ? Math.max(1, Math.min(10, Math.round(entry.difficulty))) : DEFAULT_DIFFICULTY;
+    var xp = ("xp" in entry) ? entry.xp : null;
+    var cur = ("currency" in entry) ? entry.currency : null;
+    if (xp !== null && typeof xp !== "number" && typeof xp !== "string") xp = null;
+    if (cur !== null && typeof cur !== "number" && typeof cur !== "string") cur = null;
+
+    if (entry.custom === true) {
+      newCustom.push({
+        id: entry.id,
+        board: boardIndexFromName(entry.board),
+        quest: entry.quest,
+        xp: xp,
+        currency: cur
+      });
+      if (diff !== DEFAULT_DIFFICULTY) {
+        newEdits[entry.id] = { difficulty: diff };
+      }
+      seenIds[entry.id] = true;
+      imported++;
+      customCount++;
+      return;
+    }
+
+    var base = canonical[entry.id];
+    if (!base) { skipped++; return; }
+    var e = {};
+    if (xp !== base.xp) e.xp = xp;
+    if (cur !== base.currency) e.currency = cur;
+    if (diff !== DEFAULT_DIFFICULTY) e.difficulty = diff;
+    if (Object.keys(e).length) newEdits[entry.id] = e;
+    seenIds[entry.id] = true;
+    imported++;
+  });
+
+  // Ticks: accept the documented per-player arrays, and also the
+  // localStorage shape {"id": {"edd": true, ...}} for good measure.
+  var newDone = {};
+  function addTick(id, player) {
+    if (!seenIds[id]) return;
+    if (!newDone[id]) newDone[id] = {};
+    newDone[id][player] = true;
+  }
+  var ticks = data.ticks;
+  if (ticks && typeof ticks === "object") {
+    PLAYERS.forEach(function (p) {
+      var v = ticks[p.key];
+      if (Array.isArray(v)) {
+        v.forEach(function (id) { if (typeof id === "string") addTick(id, p.key); });
+      }
+    });
+    Object.keys(ticks).forEach(function (id) {
+      var t = ticks[id];
+      if (t && typeof t === "object" && !Array.isArray(t)) {
+        PLAYERS.forEach(function (p) { if (t[p.key]) addTick(id, p.key); });
+      }
+    });
+  }
+
+  var newClaimed = {};
+  if (Array.isArray(data.claimed)) {
+    data.claimed.forEach(function (id) {
+      if (typeof id === "string" && seenIds[id]) newClaimed[id] = true;
+    });
+  }
+
+  var tickTotal = 0;
+  Object.keys(newDone).forEach(function (id) {
+    PLAYERS.forEach(function (p) { if (newDone[id][p.key]) tickTotal++; });
+  });
+  var claimedTotal = Object.keys(newClaimed).length;
+
+  state = { done: newDone, custom: newCustom, edits: newEdits, claimed: newClaimed };
+  saveState();
+  editingReward = null;
+  render();
+  var msg = "Imported " + imported + " quests" +
+    (customCount ? " (" + customCount + " added by you)" : "") +
+    " — " + tickTotal + " tick" + (tickTotal === 1 ? "" : "s") +
+    ", " + claimedTotal + " reward" + (claimedTotal === 1 ? "" : "s") + " claimed.";
+  if (skipped) msg += " (" + skipped + " entries skipped.)";
+  return { ok: true, message: msg };
+}
+
+$("export-btn").addEventListener("click", exportState);
+$("import-btn").addEventListener("click", function () { $("import-file").click(); });
+$("import-file").addEventListener("change", function () {
+  var file = $("import-file").files && $("import-file").files[0];
+  $("import-file").value = "";
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    var parsed;
+    try {
+      parsed = JSON.parse(reader.result);
+    } catch (e) {
+      showShareMsg("That file couldn't be read as JSON — nothing was changed.", true);
+      return;
+    }
+    var res = importState(parsed);
+    showShareMsg(res.message, !res.ok);
+  };
+  reader.onerror = function () {
+    showShareMsg("That file couldn't be read — nothing was changed.", true);
+  };
+  try {
+    reader.readAsText(file);
+  } catch (e) {
+    showShareMsg("That file couldn't be read — nothing was changed.", true);
+  }
 });
 
 // Build the board <select> options.

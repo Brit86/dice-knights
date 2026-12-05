@@ -41,7 +41,7 @@ The app is fully offline-capable once it has loaded once online:
 
 **When the app changes:** the service worker serves the cached copy first,
 so a new `index.html` only reaches phones after the cache version is bumped.
-Bump the `CACHE` name in `sw.js` (e.g. `dice-knights-v4` → `dice-knights-v5`),
+Bump the `CACHE` name in `sw.js` (e.g. `dice-knights-v5` → `dice-knights-v6`),
 rebuild with `python3 build.py`, and publish all the files together. Phones
 pick up the new version the next time they open the app online; the old
 cache is deleted automatically.
@@ -115,6 +115,51 @@ have (which is also when it moves to Completed).
   Editing a reward whose board wording was special (e.g. "2 (attempt) /
   3 (succeed)") replaces it with a plain number — the original wording
   stays in `quests.json`.
+
+## Export & Import
+
+Two buttons sit under the tally cards at the top of the page:
+
+- **Export** downloads the whole app state as a JSON file named
+  `dice-knights-YYYY-MM-DD.json` (today's date). It contains every quest
+  (the 124 board quests plus any you added) with its current rewards,
+  difficulty and board, plus every tick and every claimed reward — so the
+  file round-trips exactly. On iPhone/iPad the download opens the share
+  sheet; save it to Files, then send it to Spike.
+- **Import** reads a file in the same format and restores it — difficulties,
+  rewards, added quests, ticks and claimed rewards all come back exactly
+  as exported. Import replaces the state on the device. A file that isn't
+  a Dice Knights export (wrong marker, newer format version, broken JSON)
+  is rejected with a message and **nothing changes** — no data loss.
+
+The workflow: at the end of a day at the faire, tap **Export**, share the
+file with Spike, and he rebuilds the main GitHub version from it (edited
+rewards, difficulties and new quests included). To put a shared file back
+into the app, tap **Import** and pick it.
+
+File format (version 1):
+
+```json
+{
+  "app": "dice-knights",
+  "formatVersion": 1,
+  "exportedAt": "2026-12-05T16:30:00.000Z",
+  "quests": [
+    { "id": "b0-0", "quest": "IRL Strength Quests — Lvl 1: ...",
+      "board": "Board 1 – Guild of Calamitous Intent",
+      "xp": null, "currency": null, "difficulty": 5, "custom": false }
+  ],
+  "ticks": { "edd": ["b0-0"], "heather": [], "charlie": ["b0-0"] },
+  "claimed": []
+}
+```
+
+- `xp` / `currency` keep their exact value: a number is a written amount,
+  a string is board wording (including a bare `"▲"` / `"◆"` for
+  guild-awarded), `null` means no reward of that type.
+- `board` is the full board name; `custom` is `true` only for quests the
+  family added. Quest `id`s are stable (`b<board>-<number>` for board
+  quests, `c…` for added ones) so ticks and claims line up.
 
 ## How it works
 

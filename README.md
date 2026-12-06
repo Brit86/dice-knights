@@ -1,21 +1,71 @@
-# Dice Knights — Family Quest Log
+# Dice Knights — Party Quest Log
 
-A single-file web app for tracking the family's Louisiana Renaissance Festival
-(LARF) quests. One big list of all 124 quests from the three quest boards
-photographed at the faire on 29 Nov 2026, with a tick column for each player
-in the party. Every quest has an editable difficulty (1–10, easiest first)
-and editable rewards (▲ XP, ◆ Zenni), and finished quests sink into
-Completed and then Claimed sections at the bottom. A search box at the top
-of the list finds quests by word or board, and the party itself is
-configurable — a fresh install starts with one player ("Player 1"), and
-you can add, rename and remove players. Works offline — no accounts, no
-server, no internet needed.
+A single-file web app for tracking party quests at Renaissance festivals —
+built around the Louisiana Renaissance Festival (LARF) quest boards. One big
+list of all 124 quests from the three quest boards photographed at the faire
+on 29 Nov 2026, with a tick column for each player in the party. Every quest
+has an editable difficulty (1–10, easiest first) and editable rewards
+(▲ XP, ◆ Zenni), and finished quests sink into Completed and then Claimed
+sections at the bottom. A search box at the top of the list finds quests by
+word or board, and the party itself is configurable — a fresh install starts
+with one player ("Player 1"), and you can add, rename and remove players.
+Works offline — no accounts, no server, no internet needed.
+
+## Features by version
+
+Newest first. Each release builds on the last; the app on your phone is the
+latest version below.
+
+### v8 (Dec 6, 2026)
+- New subtitle: "A party quest log — Renaissance Festival RPG".
+- Jump shortcuts to the Completed and Reward claimed sections, with counts.
+- XP/Zenni totals removed — per-quest rewards are still shown and editable,
+  but no totals are counted anywhere.
+- Short flash when a quest tile moves (difficulty re-sort, completion, claim).
+- Stable quest IDs (q001–q124) — ticks, notes and edits are matched by id,
+  not list position — plus quest-pack import for Dungeon Master files.
+- Settings (⚙️ cog) menu: GitHub sync, Import (moved here from the header),
+  and an About page (disclaimer, app version, game version 3.2).
+- Location switching — one quest log per festival; Louisiana Renaissance
+  Festival is the only location for now.
+
+### v7 (Dec 5, 2026, evening)
+- 🧹 Clear ticks & claims button (two-tap confirm; notes untouched).
+- Generic players — add, rename and remove players; a fresh install starts
+  with one player ("Player 1").
+- 🎲 Surprise me and ➡️ What next? faire-day helpers.
+- Board filter chips and a progress bar.
+
+### v6 (Dec 5, 2026)
+- Quest notes — ✎ Note on every quest, saved on the device, in exports.
+
+### v5 (Dec 5, 2026)
+- Search box — live filtering by quest text and board name.
+
+### v4 (Dec 5, 2026)
+- Export/Import — the full state as a JSON file, round-tripping exactly.
+
+### v3 (Dec 5, 2026)
+- Editable XP/Zenni rewards and difficulty 1–10 (default 5, easiest first).
+- To do / Completed / Reward claimed groups; a quest completes only when
+  every player has ticked it.
+
+### PWA (Dec 5, 2026)
+- Installable offline app — service worker, install manifest, logo icons.
+
+### v2 (Dec 5, 2026)
+- One combined list for the whole party: Edd, Heather and Charlie with
+  their D&D roles, per-player tallies and a family union total.
+
+### v1 (Dec 5, 2026, morning)
+- First version — three tabs, one per player, progress saved on the device.
 
 ## Files
 
 - `index.html` — the whole app. Open it in any browser (or publish it to
   GitHub Pages; it is one self-contained file).
-- `quests.json` — the 124 transcribed quests (source data).
+- `quests.json` — the 124 transcribed quests (source data), each with a
+  stable id (`q001`–`q124`). Published alongside the app so Sync can fetch it.
 - `logo.webp` — the DiceKnights South logo.
 - `build.py` — regenerates `index.html` from `quests.json` + `logo.webp`
   (embeds the logo as base64 and the quests as JSON). Run `python3 build.py`
@@ -44,7 +94,7 @@ The app is fully offline-capable once it has loaded once online:
 
 **When the app changes:** the service worker serves the cached copy first,
 so a new `index.html` only reaches phones after the cache version is bumped.
-Bump the `CACHE` name in `sw.js` (e.g. `dice-knights-v7` → `dice-knights-v8`),
+Bump the `CACHE` name in `sw.js` (e.g. `dice-knights-v8` → `dice-knights-v9`),
 rebuild with `python3 build.py`, and publish all the files together. Phones
 pick up the new version the next time they open the app online; the old
 cache is deleted automatically.
@@ -78,7 +128,7 @@ list narrows live as you type, showing only matching quests in each group
 looks at the quest text and the board name, so "guild" finds Board 1
 quests and "tree" finds the tree-hugging ones. The count under the box
 says how many of the 124 are matching; clearing the box (or the ✕ button)
-brings the full list back. Under the search box are board filter chips —
+brings the full list back. Above the search box are board filter chips —
 **All boards**, **Board 1**, **Board 2**, **Board 3** — so you only see the
 quests on the board you're standing at. Search and board filter combine:
 with Board 2 picked, a search only looks through Board 2's quests.
@@ -103,7 +153,7 @@ the faire:
 
 ## Progress bar
 
-A gold bar under the tally cards shows how far the whole party has got
+A gold bar under the player cards shows how far the whole party has got
 through the 124 quests — a quest counts once **every player in the party**
 has ticked it — as a bar, a percentage and a count ("12 of 124 quests
 complete"). It updates live as quests are ticked, unticked, claimed or
@@ -125,11 +175,15 @@ has a **Claim reward** button — tap it once the reward has been picked up
 from the guild and the quest drops into **Reward claimed**, the lowest
 group. Tapping the button again in Claimed un-claims it back to Completed,
 so a mistaken tap is reversible. Rows in Completed and Claimed keep their
-tick boxes, reward and difficulty controls.
+tick boxes, reward and difficulty controls. Jump shortcuts under the search
+box jump straight to Completed and Reward claimed, with live counts — if a
+section is empty, tapping its shortcut says so instead of scrolling nowhere.
+When a quest tile moves between groups (or re-sorts after a difficulty
+change) it plays a short flash.
 
 ## Clear ticks & claims
 
-The **🧹 Clear ticks & claims** button next to Export and Import resets
+The **🧹 Clear ticks & claims** button next to Export and Settings resets
 every tick and every claimed reward in one go — useful at the start of a
 new faire day, or to hand the log to another group. It is a two-tap
 confirm: the first tap arms it and reminds you to export first if you
@@ -158,29 +212,26 @@ existed, and for exports without a players array:
 | Heather | Divine Soul · healer |
 | Charlie | Draconic · dragon DPS |
 
-Every quest row has one tick box per player. Each player has their
-own tally at the top (quests done out of 124, XP earned, Zenni earned), plus
-a family total — a quest counts for the family once anyone in the party has
-done it, and the family XP / Zenni is the sum of everyone's earnings. With
-a big party the tick columns scroll sideways, header and rows together, so
-the columns stay lined up. A row is highlighted when someone has done it,
-and struck through once everyone has (which is also when it moves to
-Completed).
+Every quest row has one tick box per player. Each player card shows how
+many quests that player has ticked, out of 124. With a big party the tick
+columns scroll sideways, header and rows together, so the columns stay
+lined up. A row is highlighted when someone has done it, and struck
+through once everyone has (which is also when it moves to Completed).
 
 ## Rewards
 
 - ▲ = XP. ◆ = Zenni (currency, called Zenni/Zinni on the boards).
 - A bare ▲ or ◆ means the reward was marked on the board with no amount
-  written — the guild awards it when the quest is handed in. Only written
-  numbers count toward the XP / Zenni totals at the top.
+  written — the guild awards it when the quest is handed in.
+- Rewards are shown per quest only — the app counts no XP/Zenni totals
+  (removed in v8).
 - Reward wording is kept exactly as written on the boards, including the odd
   ones (e.g. "2 (attempt) / 3 (succeed)").
 - **Rewards are editable**: tap a reward badge on a quest to change its
   amount (type a number 0–99, tap ✓ to save; leave it empty to keep it as
   a guild-awarded ▲/◆ with no amount; tap ✕ to remove the reward
   entirely). Quests with no reward show a dashed "+ ▲" / "+ ◆" button to
-  add one. The player and family totals always use the edited values.
-  Editing a reward whose board wording was special (e.g. "2 (attempt) /
+  add one. Editing a reward whose board wording was special (e.g. "2 (attempt) /
   3 (succeed)") replaces it with a plain number — the original wording
   stays in `quests.json`.
 
@@ -198,29 +249,30 @@ in exports — see Export & Import below.
 
 ## Export & Import
 
-Two buttons sit under the tally cards at the top of the page:
+**Export** sits in the header at the top of the page. It downloads the
+whole app state as a JSON file named `dice-knights-YYYY-MM-DD.json`
+(today's date). It contains every quest (the 124 board quests plus any you
+added) with its current rewards, difficulty and board, plus every tick,
+every claimed reward, every quest note and the player roster — so the file
+round-trips exactly. On iPhone/iPad the download opens the share sheet;
+save it to Files, then send it to Spike.
 
-- **Export** downloads the whole app state as a JSON file named
-  `dice-knights-YYYY-MM-DD.json` (today's date). It contains every quest
-  (the 124 board quests plus any you added) with its current rewards,
-  difficulty and board, plus every tick, every claimed reward, every
-  quest note and the player roster — so the file round-trips exactly. On
-  iPhone/iPad the download opens the share sheet; save it to Files, then
-  send it to Spike.
-- **Import** reads a file in the same format and restores it — difficulties,
-  rewards, added quests, ticks, claimed rewards, notes and the player
-  roster all come back exactly as exported. Import replaces the state on
-  the device. A file that isn't a Dice Knights export (wrong marker,
-  newer format version, broken JSON) is rejected with a message and
-  **nothing changes** — no data loss. An older v1 export made before
-  notes existed imports fine too — notes just start empty — and one made
-  before rosters existed imports as the family three (Edd, Heather,
-  Charlie).
+**Import** lives in Settings (⚙️ cog, top of the page). It reads a file in
+the same format and restores it — difficulties, rewards, added quests,
+ticks, claimed rewards, notes and the player roster all come back exactly
+as exported. Import replaces the state on the device, so it warns you
+first and asks you to confirm again before it runs. A file that isn't a
+Dice Knights export (wrong marker, newer format version, broken JSON) is
+rejected with a message and **nothing changes** — no data loss. An older
+v1 export made before notes existed imports fine too — notes just start
+empty — and one made before rosters existed imports as the family three
+(Edd, Heather, Charlie). An export records which location it belongs to;
+importing one from another location switches you to that location.
 
 The workflow: at the end of a day at the faire, tap **Export**, share the
 file with Spike, and he rebuilds the main GitHub version from it (edited
 rewards, difficulties and new quests included). To put a shared file back
-into the app, tap **Import** and pick it.
+into the app, open Settings, tap **Import** and pick it.
 
 **Compatibility promise:** export format v1 is stable and will keep being
 accepted forever. If the format ever changes, the version number goes up
@@ -237,14 +289,15 @@ File format (version 1):
   "app": "dice-knights",
   "formatVersion": 1,
   "exportedAt": "2026-12-05T16:30:00.000Z",
+  "location": "larf",
   "quests": [
-    { "id": "b0-0", "quest": "IRL Strength Quests — Lvl 1: ...",
+    { "id": "q001", "quest": "IRL Strength Quests — Lvl 1: ...",
       "board": "Board 1 – Guild of Calamitous Intent",
       "xp": null, "currency": null, "difficulty": 5, "custom": false }
   ],
-  "ticks": { "edd": ["b0-0"], "heather": [], "charlie": ["b0-0"] },
+  "ticks": { "edd": ["q001"], "heather": [], "charlie": ["q001"] },
   "claimed": [],
-  "notes": { "b0-0": "The answer is the blacksmith's anvil." },
+  "notes": { "q001": "The answer is the blacksmith's anvil." },
   "players": [
     { "key": "edd", "name": "Edd", "role": "Bladesinger · tank" },
     { "key": "heather", "name": "Heather", "role": "Divine Soul · healer" },
@@ -253,6 +306,8 @@ File format (version 1):
 }
 ```
 
+- `location` is the festival the export belongs to (`larf` for Louisiana
+  Renaissance Festival). An older v1 export without it imports as LARF.
 - `players` is the party roster — one entry per player, with a stable
   `key`, the display `name`, and the optional `role` line. A v1 export
   without a `players` field imports as the family three above.
@@ -266,8 +321,36 @@ File format (version 1):
   a string is board wording (including a bare `"▲"` / `"◆"` for
   guild-awarded), `null` means no reward of that type.
 - `board` is the full board name; `custom` is `true` only for quests the
-  family added. Quest `id`s are stable (`b<board>-<number>` for board
-  quests, `c…` for added ones) so ticks and claims line up.
+  family added. Quest `id`s are stable (`q001`–`q124` for board quests,
+  `c…` for added ones) so ticks and claims line up. Older exports used
+  position-based ids (`b<board>-<number>`); those are translated to the
+  stable ids on import.
+
+## Settings, Sync, quest packs & locations
+
+The ⚙️ **Settings** button in the header opens a panel:
+
+- **Location** — pick the festival. Each location has its own quest log
+  and saved progress, so switching festivals never wipes another log.
+  Louisiana Renaissance Festival is the only location for now.
+- **🔄 Sync quest list from GitHub** — pulls the latest quest list for the
+  current location from GitHub Pages. It shows what would change (added,
+  removed and changed quests, and any ticks or notes on quests that would
+  disappear) and only applies it once you confirm. Offline, it just says
+  so and changes nothing.
+- **📦 Load quest pack** — loads a quest-pack file from a Dungeon Master
+  (quests only, no player progress). It swaps the quest list while keeping
+  your ticks and notes on quests that are still there, and warns you about
+  any that would be removed. A pack file carries the marker
+  `"app": "dice-knights-quest-pack"` so it can never be mistaken for a
+  backup export.
+- **⬆ Import backup** — restores a full backup file (see Export & Import
+  above). It warns that it replaces your current game and asks you to
+  confirm again.
+- **ℹ️ About Dice Knights** — the disclaimer (player-made, free, not
+  affiliated with Dice Knights South), the app version and build date, the
+  Dice Knights game version (3.2), and the note that the app may have wrong
+  information — check with the DMs, rule books and quest boards.
 
 ## How it works
 
@@ -277,7 +360,9 @@ File format (version 1):
   reloads. The v3 key replaced the v2 key — on first load, any v2 ticks and
   added quests are carried over automatically (new fields default:
   difficulty 5, rewards as written, nothing claimed), and the migrated
-  state is saved under v3 right away.
+  state is saved under v3 right away. In v8, quest progress moved from
+  list-position ids to stable ids (`q001`…) — a state saved before v8 is
+  migrated on first load with nothing lost.
 - **Add a new quest**: fill in the form at the bottom — quest text, which
   board it goes under, optional XP and Zenni amounts. It starts at
   difficulty 5 and joins the To do group in difficulty order. Quests you
@@ -293,5 +378,6 @@ File format (version 1):
 ## Notes
 
 - Mobile-first: big tap targets, readable outdoors on iPhone/iPad.
-- No audio, no accounts, no external requests — the logo is embedded, and the
-  only font is the device's system font.
+- No audio, no accounts — the logo is embedded, and the only font is the
+  device's system font. The only network request the app ever makes is
+  Sync, which fetches the quest list from GitHub Pages.

@@ -42,7 +42,7 @@ The app is fully offline-capable once it has loaded once online:
 
 **When the app changes:** the service worker serves the cached copy first,
 so a new `index.html` only reaches phones after the cache version is bumped.
-Bump the `CACHE` name in `sw.js` (e.g. `dice-knights-v5` → `dice-knights-v6`),
+Bump the `CACHE` name in `sw.js` (e.g. `dice-knights-v6` → `dice-knights-v7`),
 rebuild with `python3 build.py`, and publish all the files together. Phones
 pick up the new version the next time they open the app online; the old
 cache is deleted automatically.
@@ -129,6 +129,18 @@ have (which is also when it moves to Completed).
   3 (succeed)") replaces it with a plain number — the original wording
   stays in `quests.json`.
 
+## Quest notes
+
+Every quest row has a small **✎ Note** button. Tap it to write down the
+answer — for example the answer to a riddle quest — or how the quest was
+completed. The note saves when you tap **✓ Save note**, and also saves
+itself if you tap away (dismissing the keyboard saves it too), so a
+half-typed note is never lost. A saved note shows under the quest in a
+small gold box; tap **✎ Edit note** to change it, or **✕ Clear** while
+editing to remove it (saving an empty note removes it as well). Notes are
+up to 500 characters, save on the device with everything else, and travel
+in exports — see Export & Import below.
+
 ## Export & Import
 
 Two buttons sit under the tally cards at the top of the page:
@@ -136,14 +148,16 @@ Two buttons sit under the tally cards at the top of the page:
 - **Export** downloads the whole app state as a JSON file named
   `dice-knights-YYYY-MM-DD.json` (today's date). It contains every quest
   (the 124 board quests plus any you added) with its current rewards,
-  difficulty and board, plus every tick and every claimed reward — so the
-  file round-trips exactly. On iPhone/iPad the download opens the share
-  sheet; save it to Files, then send it to Spike.
+  difficulty and board, plus every tick, every claimed reward and every
+  quest note — so the file round-trips exactly. On iPhone/iPad the
+  download opens the share sheet; save it to Files, then send it to Spike.
 - **Import** reads a file in the same format and restores it — difficulties,
-  rewards, added quests, ticks and claimed rewards all come back exactly
-  as exported. Import replaces the state on the device. A file that isn't
-  a Dice Knights export (wrong marker, newer format version, broken JSON)
-  is rejected with a message and **nothing changes** — no data loss.
+  rewards, added quests, ticks, claimed rewards and notes all come back
+  exactly as exported. Import replaces the state on the device. A file that
+  isn't a Dice Knights export (wrong marker, newer format version, broken
+  JSON) is rejected with a message and **nothing changes** — no data loss.
+  An older v1 export made before notes existed imports fine too — notes
+  just start empty.
 
 The workflow: at the end of a day at the faire, tap **Export**, share the
 file with Spike, and he rebuilds the main GitHub version from it (edited
@@ -171,9 +185,14 @@ File format (version 1):
       "xp": null, "currency": null, "difficulty": 5, "custom": false }
   ],
   "ticks": { "edd": ["b0-0"], "heather": [], "charlie": ["b0-0"] },
-  "claimed": []
+  "claimed": [],
+  "notes": { "b0-0": "The answer is the blacksmith's anvil." }
 }
 ```
+
+- `notes` maps quest `id` to the written note. Only quests with a note
+  appear; a v1 export without a `notes` field imports fine (notes start
+  empty).
 
 - `xp` / `currency` keep their exact value: a number is a written amount,
   a string is board wording (including a bare `"▲"` / `"◆"` for
@@ -198,7 +217,7 @@ File format (version 1):
   arm, again to confirm). The original 124 board quests can only be ticked,
   never deleted.
 - **Clear saved progress** (grown-ups, at the bottom): two-tap confirm, wipes
-  all ticks, reward and difficulty edits, claims and all added quests, and
+  all ticks, reward and difficulty edits, claims, notes and all added quests, and
   removes both the v3 and v2 saved keys. The 124 board quests return to
   their original rewards and difficulty 5.
 

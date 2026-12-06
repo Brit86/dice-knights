@@ -208,6 +208,33 @@
   .diff-btn:disabled { opacity: .35; }
   .diff-num { min-width: 30px; text-align: center; font-size: 18px; font-weight: 800; }
 
+  .qnote { margin-top: 9px; }
+  .qnote-text {
+    font-size: 14px; line-height: 1.4; color: #4a3a6b;
+    background: #efe6c8; border-left: 3px solid #c9a227;
+    border-radius: 0 8px 8px 0; padding: 7px 10px;
+    white-space: pre-wrap; word-wrap: break-word;
+  }
+  .note-btn {
+    margin-top: 7px; padding: 6px 12px; min-height: 38px;
+    font-size: 14px; font-weight: 700;
+    background: transparent; color: #6b5290;
+    border: 2px solid #6b5290; border-radius: 10px; cursor: pointer;
+  }
+  .note-edit textarea {
+    width: 100%; min-height: 76px; margin-top: 9px;
+    font-size: 16px; font-family: inherit; line-height: 1.4;
+    padding: 10px 12px; border-radius: 10px; border: 2px solid #c9a227;
+    background: #fff; color: #241640; resize: vertical;
+  }
+  .note-edit .note-actions { display: flex; gap: 8px; margin-top: 7px; }
+  .note-edit .note-actions button {
+    min-height: 44px; padding: 8px 16px;
+    font-size: 15px; font-weight: 800; border-radius: 10px; cursor: pointer;
+  }
+  .note-save { border: 2px solid #2e7d32; background: #2e7d32; color: #fff; }
+  .note-clear { border: 2px solid #a33; background: #fff; color: #a33; }
+
   button.claim-btn {
     display: block; width: 100%; min-height: 48px; margin-top: 10px;
     font-size: 16px; font-weight: 800;
@@ -288,7 +315,7 @@
     <input type="file" id="import-file" accept=".json,application/json" hidden>
   </div>
   <p class="share-msg" id="share-msg" role="status" aria-live="polite"></p>
-  <p class="note">Tap a reward (▲/◆) or the difficulty to change it. Quests are sorted easiest (1) to hardest (10). ▲ and ◆ without a number are awarded by the guild when you hand the quest in — they don&rsquo;t add to the totals, only written amounts do.</p>
+  <p class="note">Tap a reward (▲/◆) or the difficulty to change it. Tap ✎ Note on a quest to write down the answer, or how you did it. Quests are sorted easiest (1) to hardest (10). ▲ and ◆ without a number are awarded by the guild when you hand the quest in — they don&rsquo;t add to the totals, only written amounts do.</p>
 </header>
 
 <main>
@@ -323,7 +350,7 @@
 
   <footer class="grownups">
     <button id="clear-btn" type="button">Clear saved progress</button>
-    <p>Grown-ups only — this wipes every tick, reward and difficulty change, and every quest you added. The 124 board quests stay in the log.</p>
+    <p>Grown-ups only — this wipes every tick, reward and difficulty change, every note, and every quest you added. The 124 board quests stay in the log.</p>
   </footer>
 </main>
 
@@ -344,7 +371,7 @@ function escapeHtml(s) {
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-function defaultState() { return { done: {}, custom: [], edits: {}, claimed: {} }; }
+function defaultState() { return { done: {}, custom: [], edits: {}, claimed: {}, notes: {} }; }
 
 function normalizeState(st) {
   if (!st || typeof st !== "object") return defaultState();
@@ -352,6 +379,7 @@ function normalizeState(st) {
   if (!Array.isArray(st.custom)) st.custom = [];
   if (!st.edits || typeof st.edits !== "object") st.edits = {};
   if (!st.claimed || typeof st.claimed !== "object") st.claimed = {};
+  if (!st.notes || typeof st.notes !== "object" || Array.isArray(st.notes)) st.notes = {};
   return st;
 }
 
@@ -369,7 +397,8 @@ function loadState() {
         done: (v2 && typeof v2.done === "object") ? v2.done : {},
         custom: (v2 && Array.isArray(v2.custom)) ? v2.custom : [],
         edits: {},
-        claimed: {}
+        claimed: {},
+        notes: {}
       };
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(migrated)); } catch (e) {}
       return migrated;
@@ -387,6 +416,7 @@ var editingReward = null; // {id, kind} while a reward is being edited
 var editToken = 0;        // guards the blur-cancel timer against quick re-opens
 var editActionTaken = false;
 var searchQuery = "";     // view-only: never saved, never exported
+var editingNote = null;   // quest id while its note is being edited
 
 function boardIndex(fullName) {
   for (var i = 0; i < BOARDS.length; i++) if (BOARDS[i].full === fullName) return i;
@@ -425,6 +455,17 @@ function setEdit(id, field, value) {
   var e = state.edits[id];
   if (!e || typeof e !== "object") { e = {}; state.edits[id] = e; }
   e[field] = value;
+  saveState();
+}
+
+// Quest notes: the written answer (e.g. to a riddle) or how it was done.
+function noteFor(id) {
+  var n = state.notes[id];
+  return (typeof n === "string") ? n : "";
+}
+function setNote(id, text) {
+  if (text) state.notes[id] = text;
+  else delete state.notes[id];
   saveState();
 }
 
@@ -521,6 +562,51 @@ function buildRewardEditor(q, kind, val) {
   return wrap;
 }
 
+function buildNoteEditor(q) {
+  var wrap = document.createElement("div");
+  wrap.className = "note-edit";
+  var ta = document.createElement("textarea");
+  ta.setAttribute("aria-label", "Note for " + q.quest);
+  ta.setAttribute("placeholder", "Write the answer, or how you did it…");
+  ta.setAttribute("maxlength", "500");
+  ta.value = noteFor(q.id);
+  wrap.appendChild(ta);
+
+  var actions = document.createElement("div");
+  actions.className = "note-actions";
+  var saveBtn = document.createElement("button");
+  saveBtn.type = "button"; saveBtn.className = "note-save"; saveBtn.textContent = "✓ Save note";
+  saveBtn.addEventListener("click", function () {
+    setNote(q.id, ta.value.trim());
+    editingNote = null;
+    render();
+  });
+  actions.appendChild(saveBtn);
+  if (noteFor(q.id)) {
+    var clearBtn = document.createElement("button");
+    clearBtn.type = "button"; clearBtn.className = "note-clear"; clearBtn.textContent = "✕ Clear";
+    clearBtn.addEventListener("click", function () {
+      setNote(q.id, "");
+      editingNote = null;
+      render();
+    });
+    actions.appendChild(clearBtn);
+  }
+  wrap.appendChild(actions);
+
+  // Autosave when the field loses focus (keyboard dismissed, tap
+  // elsewhere). Saves the text only — no re-render here, so the tap that
+  // caused the blur still lands on whatever it was aimed at; the next
+  // render (from that tap, or from Save) swaps the editor for the saved
+  // note. That way a half-typed note is never lost.
+  ta.addEventListener("blur", function () {
+    setNote(q.id, ta.value.trim());
+    editingNote = null;
+  });
+  setTimeout(function () { try { ta.focus(); } catch (e) {} }, 0);
+  return wrap;
+}
+
 function buildRow(q, status) {
   var n = tickCount(q.id);
   var li = document.createElement("li");
@@ -559,6 +645,7 @@ function buildRow(q, status) {
       delete state.done[q.id];
       delete state.edits[q.id];
       delete state.claimed[q.id];
+      delete state.notes[q.id];
       saveState(); render();
     });
     span.appendChild(del);
@@ -623,6 +710,32 @@ function buildRow(q, status) {
   });
   diff.appendChild(plus);
   main.appendChild(diff);
+
+  // Quest note: the answer (e.g. to a riddle) or how it was completed.
+  var noteWrap = document.createElement("div");
+  noteWrap.className = "qnote";
+  if (editingNote === q.id) {
+    noteWrap.appendChild(buildNoteEditor(q));
+  } else {
+    var existing = noteFor(q.id);
+    if (existing) {
+      var noteText = document.createElement("div");
+      noteText.className = "qnote-text";
+      noteText.textContent = existing;
+      noteWrap.appendChild(noteText);
+    }
+    var noteBtn = document.createElement("button");
+    noteBtn.type = "button";
+    noteBtn.className = "note-btn";
+    noteBtn.textContent = existing ? "✎ Edit note" : "✎ Note";
+    noteBtn.setAttribute("aria-label", (existing ? "Edit note for " : "Add a note for ") + q.quest);
+    noteBtn.addEventListener("click", function () {
+      editingNote = q.id;
+      render();
+    });
+    noteWrap.appendChild(noteBtn);
+  }
+  main.appendChild(noteWrap);
 
   if (status === "completed" || status === "claimed") {
     var cb = document.createElement("button");
@@ -833,6 +946,7 @@ clearBtn.addEventListener("click", function () {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   try { localStorage.removeItem(OLD_KEY); } catch (e) {}
   state = defaultState();
+  editingNote = null;
   clearArmed = false;
   clearBtn.classList.remove("armed");
   clearBtn.textContent = "Clear saved progress";
@@ -863,11 +977,15 @@ $("search-clear").addEventListener("click", function () {
 //                "xp": number|string|null, "currency": number|string|null,
 //                "difficulty": 1-10, "custom": true|false }],
 //   "ticks": { "edd": [ids], "heather": [ids], "charlie": [ids] },
-//   "claimed": [ids]
+//   "claimed": [ids],
+//   "notes": { "<quest id>": "written answer or note" }
 // }
 // xp/currency keep their exact value: a number is a written amount, a
 // string is board wording (including a bare "▲"/"◆" for guild-awarded),
-// null means no reward of that type.
+// null means no reward of that type. Notes are included for every quest
+// that has one; a v1 file without a "notes" field imports fine — notes
+// just start empty (see migrateExport, which never rejects a file for
+// missing notes).
 
 // migrateExport — the single route every import goes through (importState
 // below and any future import path). It takes a parsed JSON value and
@@ -938,6 +1056,10 @@ function exportState() {
       PLAYERS.forEach(function (p) { if (t[p.key]) ticks[p.key].push(id); });
     });
     var claimed = Object.keys(state.claimed || {}).filter(function (id) { return questIds[id]; });
+    var notes = {};
+    Object.keys(state.notes || {}).forEach(function (id) {
+      if (questIds[id] && state.notes[id]) notes[id] = state.notes[id];
+    });
     var payload = {
       app: "dice-knights",
       formatVersion: 1,
@@ -956,7 +1078,8 @@ function exportState() {
         };
       }),
       ticks: ticks,
-      claimed: claimed
+      claimed: claimed,
+      notes: notes
     };
     var json = JSON.stringify(payload, null, 2);
     var now = new Date();
@@ -974,8 +1097,10 @@ function exportState() {
       URL.revokeObjectURL(url);
     }, 1000);
     var customCount = list.filter(function (q) { return q.custom; }).length;
+    var noteCount = Object.keys(notes).length;
     showShareMsg("Exported " + list.length + " quests" +
       (customCount ? " (" + customCount + " added by you)" : "") +
+      (noteCount ? " with " + noteCount + " note" + (noteCount === 1 ? "" : "s") : "") +
       " — saved as " + fname + ". Share the file with Spike to update the main version.", false);
   } catch (e) {
     showShareMsg("Export failed — nothing was changed. (" + (e && e.message ? e.message : "unknown error") + ")", true);
@@ -1072,20 +1197,34 @@ function importState(data) {
     });
   }
 
+  // Notes: a v1 file may not have a "notes" field at all (exports made
+  // before notes existed) — that imports fine, notes just start empty.
+  // Only non-empty strings on quests in this export are kept.
+  var newNotes = {};
+  if (data.notes && typeof data.notes === "object" && !Array.isArray(data.notes)) {
+    Object.keys(data.notes).forEach(function (id) {
+      var n = data.notes[id];
+      if (typeof n === "string" && n.trim() && seenIds[id]) newNotes[id] = n;
+    });
+  }
+
   var tickTotal = 0;
   Object.keys(newDone).forEach(function (id) {
     PLAYERS.forEach(function (p) { if (newDone[id][p.key]) tickTotal++; });
   });
   var claimedTotal = Object.keys(newClaimed).length;
+  var noteTotal = Object.keys(newNotes).length;
 
-  state = { done: newDone, custom: newCustom, edits: newEdits, claimed: newClaimed };
+  state = { done: newDone, custom: newCustom, edits: newEdits, claimed: newClaimed, notes: newNotes };
   saveState();
   editingReward = null;
+  editingNote = null;
   render();
   var msg = "Imported " + imported + " quests" +
     (customCount ? " (" + customCount + " added by you)" : "") +
     " — " + tickTotal + " tick" + (tickTotal === 1 ? "" : "s") +
-    ", " + claimedTotal + " reward" + (claimedTotal === 1 ? "" : "s") + " claimed.";
+    ", " + claimedTotal + " reward" + (claimedTotal === 1 ? "" : "s") + " claimed" +
+    (noteTotal ? ", " + noteTotal + " note" + (noteTotal === 1 ? "" : "s") : "") + ".";
   if (skipped) msg += " (" + skipped + " entries skipped.)";
   return { ok: true, message: msg };
 }

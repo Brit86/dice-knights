@@ -3,11 +3,13 @@
 A single-file web app for tracking the family's Louisiana Renaissance Festival
 (LARF) quests. One big list of all 124 quests from the three quest boards
 photographed at the faire on 29 Nov 2026, with a tick column for each player
-in the party: Edd, Heather and Charlie. Every quest has an editable
-difficulty (1–10, easiest first) and editable rewards (▲ XP, ◆ Zenni), and
-finished quests sink into Completed and then Claimed sections at the bottom.
-A search box at the top of the list finds quests by word or board.
-Works offline — no accounts, no server, no internet needed.
+in the party. Every quest has an editable difficulty (1–10, easiest first)
+and editable rewards (▲ XP, ◆ Zenni), and finished quests sink into
+Completed and then Claimed sections at the bottom. A search box at the top
+of the list finds quests by word or board, and the party itself is
+configurable — a fresh install starts with one player ("Player 1"), and
+you can add, rename and remove players. Works offline — no accounts, no
+server, no internet needed.
 
 ## Files
 
@@ -42,7 +44,7 @@ The app is fully offline-capable once it has loaded once online:
 
 **When the app changes:** the service worker serves the cached copy first,
 so a new `index.html` only reaches phones after the cache version is bumped.
-Bump the `CACHE` name in `sw.js` (e.g. `dice-knights-v6` → `dice-knights-v7`),
+Bump the `CACHE` name in `sw.js` (e.g. `dice-knights-v7` → `dice-knights-v8`),
 rebuild with `python3 build.py`, and publish all the files together. Phones
 pick up the new version the next time they open the app online; the old
 cache is deleted automatically.
@@ -54,9 +56,9 @@ All 124 quests in a single scrollable list, sorted by difficulty — 1
 
 | Group | Meaning |
 | --- | --- |
-| To do | Not yet ticked by all three players |
-| Completed — claim your reward | All three players ticked it, reward not yet claimed |
-| Reward claimed | All three ticked it and the reward has been claimed |
+| To do | Not yet ticked by every player in the party |
+| Completed — claim your reward | Every player ticked it, reward not yet claimed |
+| Reward claimed | Every player ticked it and the reward has been claimed |
 
 Each quest row carries a small "Board 1/2/3" tag instead of the old board
 section headings:
@@ -68,7 +70,7 @@ section headings:
 | Board 3 — "Quests!" (second outdoor) | 59 |
 | **Total** | **124** |
 
-## Search
+## Search & board filter
 
 A search box sits at the top of the quest list — type any word and the
 list narrows live as you type, showing only matching quests in each group
@@ -76,9 +78,37 @@ list narrows live as you type, showing only matching quests in each group
 looks at the quest text and the board name, so "guild" finds Board 1
 quests and "tree" finds the tree-hugging ones. The count under the box
 says how many of the 124 are matching; clearing the box (or the ✕ button)
-brings the full list back. Searching only changes what you see — ticks,
-difficulties, rewards and claims are untouched, and exports always contain
-everything, whether or not a search is active. Search text is never saved.
+brings the full list back. Under the search box are board filter chips —
+**All boards**, **Board 1**, **Board 2**, **Board 3** — so you only see the
+quests on the board you're standing at. Search and board filter combine:
+with Board 2 picked, a search only looks through Board 2's quests.
+Searching and filtering only change what you see — ticks, difficulties,
+rewards and claims are untouched, and exports always contain everything,
+whether or not a search or filter is active. Search text and the board
+filter are never saved.
+
+## Dice roll & What next?
+
+Two buttons sit above the search box, for the standing-around moments at
+the faire:
+
+- **🎲 Surprise me** picks a random quest you haven't finished yet and
+  shows it in a spotlight card — quest, board, difficulty and rewards —
+  with a **Show in list** button that scrolls to the quest and highlights
+  it, and a **🎲 Roll again** button. If a board filter is on, it only
+  picks from that board; if a search is running, only from the matches.
+  When every quest is done it says so instead of picking one.
+- **➡️ What next?** shows the easiest unfinished quest (lowest
+  difficulty; ties keep board order) in the same spotlight card.
+
+## Progress bar
+
+A gold bar under the tally cards shows how far the whole party has got
+through the 124 quests — a quest counts once **every player in the party**
+has ticked it — as a bar, a percentage and a count ("12 of 124 quests
+complete"). It updates live as quests are ticked, unticked, claimed or
+cleared. Each player card also shows that player's own count (quests they
+personally ticked, out of 124).
 
 ## Difficulty
 
@@ -89,15 +119,38 @@ board). New quests you add also start at 5.
 
 ## Completed & claimed
 
-A quest moves down to **Completed** once all three players have ticked it
-(unticking any one of them moves it back up to To do). Each Completed quest
+A quest moves down to **Completed** once every player in the party has
+ticked it (unticking any one of them moves it back up to To do). Each Completed quest
 has a **Claim reward** button — tap it once the reward has been picked up
 from the guild and the quest drops into **Reward claimed**, the lowest
 group. Tapping the button again in Claimed un-claims it back to Completed,
 so a mistaken tap is reversible. Rows in Completed and Claimed keep their
 tick boxes, reward and difficulty controls.
 
+## Clear ticks & claims
+
+The **🧹 Clear ticks & claims** button next to Export and Import resets
+every tick and every claimed reward in one go — useful at the start of a
+new faire day, or to hand the log to another group. It is a two-tap
+confirm: the first tap arms it and reminds you to export first if you
+want a backup; the second tap clears. **Notes are never touched** by this
+button, and neither are difficulty and reward edits, added quests or the
+player roster — only the tick and claim markings reset. (The separate
+**Clear saved progress** button at the bottom is the full wipe — see
+"How it works" below.)
+
 ## The party
+
+The party roster is data, not hard-coded. A fresh install starts with one
+player, **Player 1**. Tap a player's name on their card to rename them
+in place; use the dashed **+ Add player** card to grow the party (up to
+8 players); tap the ✕ on a card to remove a player (two-tap confirm —
+their ticks go with them, and a quest they were the only one missing
+becomes complete). A role line under the name is optional — other groups
+can leave it blank.
+
+The Burch family is the default roster for states saved before rosters
+existed, and for exports without a players array:
 
 | Player | Role |
 | --- | --- |
@@ -105,12 +158,14 @@ tick boxes, reward and difficulty controls.
 | Heather | Divine Soul · healer |
 | Charlie | Draconic · dragon DPS |
 
-Every quest row has three tick boxes, one per player. Each player has their
+Every quest row has one tick box per player. Each player has their
 own tally at the top (quests done out of 124, XP earned, Zenni earned), plus
 a family total — a quest counts for the family once anyone in the party has
-done it, and the family XP / Zenni is the sum of everyone's earnings. A row
-is highlighted when someone has done it, and struck through once all three
-have (which is also when it moves to Completed).
+done it, and the family XP / Zenni is the sum of everyone's earnings. With
+a big party the tick columns scroll sideways, header and rows together, so
+the columns stay lined up. A row is highlighted when someone has done it,
+and struck through once everyone has (which is also when it moves to
+Completed).
 
 ## Rewards
 
@@ -148,16 +203,19 @@ Two buttons sit under the tally cards at the top of the page:
 - **Export** downloads the whole app state as a JSON file named
   `dice-knights-YYYY-MM-DD.json` (today's date). It contains every quest
   (the 124 board quests plus any you added) with its current rewards,
-  difficulty and board, plus every tick, every claimed reward and every
-  quest note — so the file round-trips exactly. On iPhone/iPad the
-  download opens the share sheet; save it to Files, then send it to Spike.
+  difficulty and board, plus every tick, every claimed reward, every
+  quest note and the player roster — so the file round-trips exactly. On
+  iPhone/iPad the download opens the share sheet; save it to Files, then
+  send it to Spike.
 - **Import** reads a file in the same format and restores it — difficulties,
-  rewards, added quests, ticks, claimed rewards and notes all come back
-  exactly as exported. Import replaces the state on the device. A file that
-  isn't a Dice Knights export (wrong marker, newer format version, broken
-  JSON) is rejected with a message and **nothing changes** — no data loss.
-  An older v1 export made before notes existed imports fine too — notes
-  just start empty.
+  rewards, added quests, ticks, claimed rewards, notes and the player
+  roster all come back exactly as exported. Import replaces the state on
+  the device. A file that isn't a Dice Knights export (wrong marker,
+  newer format version, broken JSON) is rejected with a message and
+  **nothing changes** — no data loss. An older v1 export made before
+  notes existed imports fine too — notes just start empty — and one made
+  before rosters existed imports as the family three (Edd, Heather,
+  Charlie).
 
 The workflow: at the end of a day at the faire, tap **Export**, share the
 file with Spike, and he rebuilds the main GitHub version from it (edited
@@ -186,9 +244,19 @@ File format (version 1):
   ],
   "ticks": { "edd": ["b0-0"], "heather": [], "charlie": ["b0-0"] },
   "claimed": [],
-  "notes": { "b0-0": "The answer is the blacksmith's anvil." }
+  "notes": { "b0-0": "The answer is the blacksmith's anvil." },
+  "players": [
+    { "key": "edd", "name": "Edd", "role": "Bladesinger · tank" },
+    { "key": "heather", "name": "Heather", "role": "Divine Soul · healer" },
+    { "key": "charlie", "name": "Charlie", "role": "Draconic · dragon DPS" }
+  ]
 }
 ```
+
+- `players` is the party roster — one entry per player, with a stable
+  `key`, the display `name`, and the optional `role` line. A v1 export
+  without a `players` field imports as the family three above.
+- `ticks` maps each player `key` to the quest ids they ticked.
 
 - `notes` maps quest `id` to the written note. Only quests with a note
   appear; a v1 export without a `notes` field imports fine (notes start
@@ -219,7 +287,8 @@ File format (version 1):
 - **Clear saved progress** (grown-ups, at the bottom): two-tap confirm, wipes
   all ticks, reward and difficulty edits, claims, notes and all added quests, and
   removes both the v3 and v2 saved keys. The 124 board quests return to
-  their original rewards and difficulty 5.
+  their original rewards and difficulty 5. The player roster is kept — use
+  the ✕ on a player card to remove players instead.
 
 ## Notes
 

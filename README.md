@@ -16,6 +16,18 @@ Works offline — no accounts, no server, no internet needed.
 Newest first. Each release builds on the last; the app on your phone is the
 latest version below.
 
+### v10 (Dec 10, 2026)
+- Character Sheet Export/Import is now fully independent of the quest
+  Export/Import. The sheet has its own buttons at the bottom of the
+  Character Sheet tab — **⬇ Export Character Sheet** downloads a
+  standalone file (`dice-knights-character-YYYY-MM-DD.json`) holding
+  only the character, and **⬆ Import Character Sheet** loads one back,
+  replacing only the sheet. **⬇ Export Quests** (header) and
+  **⬆ Import Quests** (Settings) are quests-only: a quest export no
+  longer includes the sheet, and a quest import never touches it — a
+  v9-era quest file that does carry a `character` key imports fine,
+  the key is simply ignored. Old v1 quest exports still import fine.
+
 ### v9 (Dec 10, 2026)
 - 📜 Character Sheet tab — one blank character sheet for a single player,
   modelled on the paper DiceKnights v3.2 sheet: class, name, personhood,
@@ -24,10 +36,11 @@ latest version below.
   items and slots, weapons / armor & shields with auto-summed total
   bonuses, guilds and ranks, skill-quest checkboxes, Zenni, XP gems, XP
   toward the next level, a skills & spells list, and a dated journal.
-  It starts completely blank and saves on the device as you type; it
-  rides along in Export/Import under the "character" key, and an export
-  without it imports fine with a blank sheet. Arcane slots are a number
-  you set yourself — the app never derives them from level.
+  It starts completely blank and saves on the device as you type; in v9
+  it rode along in Export/Import under the "character" key — v10 split
+  it out into its own standalone Export/Import (see v10 above).
+  Arcane slots are a number you set yourself — the app never derives
+  them from level.
 
 ### v8 (Dec 6, 2026)
 - New subtitle: "A party quest log — Renaissance Festival RPG".
@@ -56,7 +69,8 @@ latest version below.
 - Search box — live filtering by quest text and board name.
 
 ### v4 (Dec 5, 2026)
-- Export/Import — the full state as a JSON file, round-tripping exactly.
+- Export/Import — the quest log as a JSON file, round-tripping exactly;
+  the character sheet has its own separate Export/Import (v10).
 
 ### v3 (Dec 5, 2026)
 - Editable XP/Zenni rewards and difficulty 1–10 (default 5, easiest first).
@@ -262,30 +276,48 @@ in exports — see Export & Import below.
 
 ## Export & Import
 
-**Export** sits in the header at the top of the page. It downloads the
-whole app state as a JSON file named `dice-knights-YYYY-MM-DD.json`
+There are two separate Export/Import flows, and they never mix:
+
+**Export Quests** sits in the header at the top of the page. It downloads
+the quest log as a JSON file named `dice-knights-YYYY-MM-DD.json`
 (today's date). It contains every quest (the 124 board quests plus any you
 added) with its current rewards, difficulty and board, plus every tick,
 every claimed reward, every quest note and the player roster — so the file
-round-trips exactly. On iPhone/iPad the download opens the share sheet;
-save it to Files, then send it to Spike.
+round-trips exactly. It does **not** include your character sheet. On
+iPhone/iPad the download opens the share sheet; save it to Files, then
+send it to Spike.
 
-**Import** lives in Settings (⚙️ cog, top of the page). It reads a file in
-the same format and restores it — difficulties, rewards, added quests,
-ticks, claimed rewards, notes and the player roster all come back exactly
-as exported. Import replaces the state on the device, so it warns you
-first and asks you to confirm again before it runs. A file that isn't a
-Dice Knights export (wrong marker, newer format version, broken JSON) is
-rejected with a message and **nothing changes** — no data loss. An older
-v1 export made before notes existed imports fine too — notes just start
-empty — and one made before rosters existed imports as the family three
-(Edd, Heather, Charlie). An export records which location it belongs to;
-importing one from another location switches you to that location.
+**Import Quests** lives in Settings (⚙️ cog, top of the page). It reads a
+file in the same format and restores it — difficulties, rewards, added
+quests, ticks, claimed rewards, notes and the player roster all come back
+exactly as exported. Import replaces the quest log on the device, so it
+warns you first and asks you to confirm again before it runs. It never
+touches your character sheet. A file that isn't a Dice Knights quest
+export (wrong marker, newer format version, broken JSON) is rejected
+with a message and **nothing changes** — no data loss. An older v1 export
+made before notes existed imports fine too — notes just start empty — and
+one made before rosters existed imports as the family three (Edd, Heather,
+Charlie). A v9-era export that also carries a `character` key imports
+fine as well — the key is ignored and the sheet is left alone. An export
+records which location it belongs to; importing one from another location
+switches you to that location.
 
-The workflow: at the end of a day at the faire, tap **Export**, share the
+**Export / Import Character Sheet** lives at the bottom of the 📜 Character
+Sheet tab. **⬇ Export Character Sheet** downloads a standalone file named
+`dice-knights-character-YYYY-MM-DD.json` holding only the character —
+nothing about quests. **⬆ Import Character Sheet** loads such a file back
+and replaces only the sheet; your quests, ticks, claimed rewards, notes
+and roster are not touched. It also warns first and asks you to confirm
+again. A file that isn't a character sheet file (a quest backup, a newer
+format version, broken JSON) is rejected and **nothing changes**. A sheet
+file with missing or blank fields imports as a blank sheet for those
+fields.
+
+The workflow: at the end of a day at the faire, tap **Export Quests**, share the
 file with Spike, and he rebuilds the main GitHub version from it (edited
 rewards, difficulties and new quests included). To put a shared file back
-into the app, open Settings, tap **Import** and pick it.
+into the app, open Settings, tap **Import Quests** and pick it. To back up
+or share just your character, use the Character Sheet buttons instead.
 
 **Compatibility promise:** export format v1 is stable and will keep being
 accepted forever. If the format ever changes, the version number goes up
@@ -315,21 +347,37 @@ File format (version 1):
     { "key": "edd", "name": "Edd", "role": "Bladesinger · tank" },
     { "key": "heather", "name": "Heather", "role": "Divine Soul · healer" },
     { "key": "charlie", "name": "Charlie", "role": "Draconic · dragon DPS" }
-  ],
-  "character": { "class": "Warrior", "name": "", "level": 1, "...": "the single character sheet" }
+  ]
 }
 ```
-
-- `character` is the single character sheet (class, name, level, hearts,
-  combat numbers, dice, equipment, arcane items, weapons/armor, guilds,
-  skill quests, Zenni, XP, skills & spells, journal). A v1 export
-  without a `character` field imports fine with a blank sheet.
 
 - `location` is the festival the export belongs to (`larf` for Louisiana
   Renaissance Festival). An older v1 export without it imports as LARF.
 - `players` is the party roster — one entry per player, with a stable
   `key`, the display `name`, and the optional `role` line. A v1 export
   without a `players` field imports as the family three above.
+- A v9-era quest export may also carry a `character` field (the sheet
+  rode along in v9). Quest Import ignores it — the sheet is never
+  touched by a quest import.
+
+Character sheet file format (version 1, separate marker):
+
+```json
+{
+  "app": "dice-knights-character",
+  "formatVersion": 1,
+  "exportedAt": "2026-12-10T22:30:00.000Z",
+  "character": { "class": "Warrior", "name": "", "level": 1, "...": "the single character sheet" }
+}
+```
+
+- `character` is the single character sheet (class, name, level, hearts,
+  combat numbers, dice, equipment, arcane items, weapons/armor, guilds,
+  skill quests, Zenni, XP, skills & spells, journal). A sheet file with
+  a missing or partly blank `character` imports fine — missing fields
+  come back blank.
+- The marker is `"dice-knights-character"`, not `"dice-knights"`, so a
+  sheet file can never be mistaken for a quest backup and vice versa.
 - `ticks` maps each player `key` to the quest ids they ticked.
 
 - `notes` maps quest `id` to the written note. Only quests with a note
@@ -363,9 +411,9 @@ The ⚙️ **Settings** button in the header opens a panel:
   any that would be removed. A pack file carries the marker
   `"app": "dice-knights-quest-pack"` so it can never be mistaken for a
   backup export.
-- **⬆ Import backup** — restores a full backup file (see Export & Import
-  above). It warns that it replaces your current game and asks you to
-  confirm again.
+- **⬆ Import Quests** — restores a quest backup file (see Export & Import
+  above). It warns that it replaces your current quest log and asks you to
+  confirm again. It never touches your character sheet.
 - **ℹ️ About Dice Knights** — the disclaimer (player-made, free, not
   affiliated with Dice Knights South), the app version and build date, the
   Dice Knights game version (3.2), and the note that the app may have wrong

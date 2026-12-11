@@ -409,6 +409,107 @@
   footer.grownups button.armed { background: #a33; border-color: #a33; color: #fff; }
   footer.grownups p { font-size: 13px; color: #8d7fb3; margin-top: 10px; }
   .empty { text-align: center; color: #b9abd6; padding: 24px 0; font-size: 16px; }
+
+  /* ---- View tabs (Quests / Character Sheet) ---- */
+  .view-tabs { display: flex; gap: 8px; margin: 2px 0 14px; }
+  .tab-btn {
+    flex: 1 1 0; min-height: 52px; padding: 8px 10px;
+    font-size: 17px; font-weight: 800;
+    background: transparent; color: #d9cdf0;
+    border: 2px solid #6b5290; border-radius: 12px; cursor: pointer;
+  }
+  .tab-btn.active { background: #c9a227; border-color: #c9a227; color: #241640; }
+
+  /* ---- Character Sheet ---- */
+  .sheet { background: #f7f1dd; color: #241640; border: 3px solid #c9a227; border-radius: 16px; padding: 16px 14px; }
+  .sheet h2 { margin: 0 0 4px; font-size: 22px; color: #241640; }
+  .sheet h3 {
+    margin: 20px 0 8px; padding-top: 14px;
+    font-size: 18px; color: #241640;
+    border-top: 2px solid #c9a227;
+  }
+  .sheet h3:first-of-type { margin-top: 14px; }
+  .sheet p.sheet-hint { margin: 0 0 10px; font-size: 14px; color: #4a3a6b; }
+  .sheet p.sheet-note { margin: 6px 0 0; font-size: 13px; color: #4a3a6b; font-style: italic; }
+  .sheet label.field { display: block; font-size: 15px; font-weight: 700; margin: 12px 0 5px; color: #241640; }
+  .sheet input[type="text"], .sheet input[type="number"], .sheet select, .sheet textarea {
+    width: 100%; min-height: 48px;
+    font-size: 17px; padding: 10px 12px;
+    border-radius: 10px; border: 2px solid #6b5290;
+    background: #fff; color: #241640; font-family: inherit;
+  }
+  .sheet textarea { min-height: 76px; resize: vertical; line-height: 1.4; }
+  .sheet input::placeholder, .sheet textarea::placeholder { color: #8d7fb3; }
+  .class-pick { display: flex; gap: 8px; flex-wrap: wrap; }
+  .class-btn {
+    flex: 1 1 90px; min-height: 50px; padding: 8px 10px;
+    font-size: 17px; font-weight: 800;
+    background: #fff; color: #241640;
+    border: 2px solid #6b5290; border-radius: 12px; cursor: pointer;
+  }
+  .class-btn.active { background: #c9a227; border-color: #8a6d1f; color: #241640; }
+  .level-row { display: flex; gap: 8px; align-items: center; }
+  .level-row input[type="number"] { flex: 1; text-align: center; font-weight: 800; font-size: 20px; }
+  .step-btn {
+    flex: 0 0 auto; width: 52px; height: 52px; border-radius: 12px;
+    border: 2px solid #6b5290; background: #fff; color: #241640;
+    font-size: 24px; font-weight: 900; cursor: pointer; line-height: 1;
+  }
+  .step-btn:disabled { opacity: .35; }
+  .hearts-row { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; margin: 4px 0 2px; }
+  .heart-btn {
+    background: transparent; border: none; padding: 2px; cursor: pointer;
+    font-size: 26px; line-height: 1; color: #c9a227;
+    text-shadow: 0 1px 0 rgba(0,0,0,.25);
+  }
+  .heart-btn.off { color: #c9b896; opacity: .55; }
+  .heart-btn .h-empty { color: #b9a06b; }
+  .hearts-actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .mini-btn {
+    min-height: 40px; padding: 6px 14px;
+    font-size: 14px; font-weight: 800;
+    background: transparent; color: #6b5290;
+    border: 2px solid #6b5290; border-radius: 10px; cursor: pointer;
+  }
+  .sheet .row2 { display: flex; gap: 12px; }
+  .sheet .row2 > div { flex: 1; min-width: 0; }
+  .sheet .row3 { display: flex; gap: 12px; flex-wrap: wrap; }
+  .sheet .row3 > div { flex: 1 1 100px; min-width: 0; }
+  .dice-summary { font-size: 16px; font-weight: 800; margin: 8px 0 0; min-height: 22px; }
+  .list-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .list-row input[type="text"] { flex: 1; min-width: 0; }
+  .list-row input.bonus { flex: 0 0 84px; text-align: center; }
+  .list-row select { flex: 0 0 96px; }
+  .list-row input.count { flex: 0 0 72px; text-align: center; }
+  .row-del {
+    flex: 0 0 auto; width: 44px; height: 48px; border-radius: 10px;
+    border: 2px solid #a33; background: #fff; color: #a33;
+    font-size: 18px; font-weight: 900; cursor: pointer; line-height: 1;
+  }
+  .row-del.armed { background: #a33; color: #fff; }
+  .add-row-btn {
+    min-height: 48px; padding: 8px 16px; margin-top: 2px;
+    font-size: 15px; font-weight: 800;
+    background: #3a2364; color: #f2d06b;
+    border: 2px solid #c9a227; border-radius: 12px; cursor: pointer;
+  }
+  .total-line { font-size: 17px; font-weight: 800; margin: 8px 0 0; }
+  .sq-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+  .sq-col { flex: 1 1 120px; background: #fff; border: 2px solid #6b5290; border-radius: 12px; padding: 10px 12px; }
+  .sq-col h4 { margin: 0 0 8px; font-size: 16px; }
+  .sq-col label { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; margin: 6px 0; cursor: pointer; }
+  .sq-col input[type="checkbox"] { width: 26px; height: 26px; accent-color: #c9a227; cursor: pointer; }
+  .journal-entry {
+    background: #fff; border: 2px solid #6b5290; border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .journal-entry .j-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .journal-entry .j-date { font-size: 14px; font-weight: 800; color: #6b5290; }
+  .journal-entry .j-text { font-size: 16px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; margin: 0; }
+  .journal-entry .row-del { width: 36px; height: 36px; font-size: 15px; }
+  .sheet .xp-line { display: flex; gap: 8px; align-items: center; }
+  .sheet .xp-line input[type="number"] { flex: 1; text-align: center; font-weight: 800; }
+  .sheet .xp-line span { font-size: 18px; font-weight: 800; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -473,6 +574,11 @@
 </header>
 
 <main>
+  <div class="view-tabs" role="tablist" aria-label="Views">
+    <button class="tab-btn active" id="tab-quests" type="button" role="tab" aria-selected="true">⚔️ Quests</button>
+    <button class="tab-btn" id="tab-sheet" type="button" role="tab" aria-selected="false">📜 Character Sheet</button>
+  </div>
+  <div id="view-quests">
   <div class="faire-row">
     <button class="faire-btn" id="dice-btn" type="button">🎲 Surprise me</button>
     <button class="faire-btn" id="next-btn" type="button">➡️ What next?</button>
@@ -509,10 +615,13 @@
       <button class="big" type="submit">Add quest</button>
     </form>
   </section>
+  </div>
+
+  <div id="view-sheet" hidden></div>
 
   <footer class="grownups">
     <button id="clear-btn" type="button">Clear saved progress</button>
-    <p>Grown-ups only — this wipes every tick, reward and difficulty change, every note, and every quest you added. The 124 board quests stay in the log.</p>
+    <p>Grown-ups only — this wipes every tick, reward and difficulty change, every note, every quest you added, and the character sheet. The 124 board quests stay in the log.</p>
   </footer>
 </main>
 
@@ -526,8 +635,8 @@ var FAMILY_PLAYERS = [{"key": "edd", "name": "Edd", "role": "Bladesinger · tank
 var DEFAULT_PLAYER = { key: "p1", name: "Player 1", role: "" };
 var MAX_PLAYERS = 8;
 var QUESTS = [{"id": "q001", "quest": "IRL Strength Quests — Lvl 1: Do 10 each Pushups, Situps, Squats", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q002", "quest": "IRL Strength Quests — Lvl 2: Do 20 each Pushups, Situps, Squats", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q003", "quest": "IRL Strength Quests — Lvl 3: Do 40 each Pushups, Situps, Squats", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q004", "quest": "IRL Strength Quests — Master: Do 80 each Pushups, Situps, Squats", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q005", "quest": "IRL Agility Quests — Lvl 1: While standing on one foot, write your name with your non-dominant hand, legibly", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q006", "quest": "IRL Agility Quests — Lvl 2: Beat the Dexterity game on easy mode", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q007", "quest": "IRL Agility Quests — Lvl 3: Learn and perform the Circle & Cross", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q008", "quest": "IRL Agility Quests — Master: Beat the Dexterity game on hard mode", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q009", "quest": "IRL Mind Quests — Lvl 1: Answer the starting riddle", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q010", "quest": "IRL Mind Quests — Lvl 2: Solve a Simple Blacksmith Puzzle", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q011", "quest": "IRL Mind Quests — Lvl 3: Finish the Magi's Labyrinth", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q012", "quest": "IRL Mind Quests — Master: Solve the Hard Blacksmith Puzzle", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q013", "quest": "Find the balancing Rosie & complete his tasks", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q014", "quest": "WARRIORS! — Name 5 Famous Masters of Combat from 5 Realms or Legends", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q015", "quest": "ROGUES! — Name 5 Famous Scoundrels from 5 Realms or Legends", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q016", "quest": "MAGES! — Name 5 Famous Archmagi from 5 Realms or Legends", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q017", "quest": "Name Deities from different Pantheons", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q018", "quest": "Can you learn the 5 facts about Talhein?", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q019", "quest": "Mi Favret Drink — Talhein note: \"Mi Favret Drink iz teh Dew from Eh Mountain\"", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q020", "quest": "Touch grass", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q021", "quest": "Ha-Yah!", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q022", "quest": "Escape Rooms — prove how great our heroes are by Escaping!", "xp": "2 (attempt) / 3 (succeed) + \"Exalted\"", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q023", "quest": "Teamwork makes the dream work! — Team up with another party / solo player", "xp": "+1 extra XP on 1 quest", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q024", "quest": "Discover your favorite flavor at Sir-Salsa-lot", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q025", "quest": "Test your Charisma at Celtic Leatherworks", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q026", "quest": "Holzbecher Eber's Wood — can you find his sword in the stone?", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q027", "quest": "Hat and Mustache — share with them your best dad joke!", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q028", "quest": "Seek the tallest rose seller and withstand your PUN-ishment", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q029", "quest": "Find the tallest member of the Shire and get the highest of 5's", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q030", "quest": "Cheese fortune teller — find out where she gets her Cheese", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q031", "quest": "Raben- Metalsmything note [partly obscured] — metalsmithing challenge for brave adventurers", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q032", "quest": "Easy XP Zone — Follow on Facebook: Dice Knight Adventures", "xp": 1, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q033", "quest": "Easy XP Zone — Follow on Instagram: Dice Knight Adventures", "xp": 1, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q034", "quest": "Easy XP Zone — Join the Email list: send an email to DiceKnightsSouth@gmail.com", "xp": 1, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q035", "quest": "Show us a portrait of yourself with a bird of prey!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q036", "quest": "Tip a Busker!", "xp": 1, "currency": 3, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q037", "quest": "Learn the Warrior's Prayer", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q038", "quest": "The Siren at Sword Master's Challenge — bring her a token of home", "xp": "▲▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q039", "quest": "Visit Hat and Mustache — seek the hidden duck!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q040", "quest": "Rumors — the fabled \"Meade Maze\": ask the Souvenir booth about it", "xp": null, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q041", "quest": "Like @HeartwoodCelts on the book of faces!", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q042", "quest": "Get advice on hygiene from the Washing Well Wenches", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q043", "quest": "What food is best in the Shire?", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q044", "quest": "Do a Barrel Roll", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q045", "quest": "Tell us the favorite THING you've ever seen at an RPG or Gaming Shop!", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q046", "quest": "Can you sink your foes at Man the Cannons?", "xp": 2, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q047", "quest": "Adventuring is dangerous! — Tell us that you know where to find first aid!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q048", "quest": "Tell Pickles a joke!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q049", "quest": "Bring us Local Lore!", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q050", "quest": "WANTED — Photographic evidence of a forest monster at LARF", "xp": null, "currency": 5, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q051", "quest": "Monster Hunting — Step 1: Search the Shire for any creatures hereabout. Report the location back here", "xp": "▲", "currency": "◆", "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q052", "quest": "Monster Hunting — Step 2: Acquire a Game Master to take your party out to confront the beast", "xp": "▲ + possible loot", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q053", "quest": "Bring Us... A Bigger Pinecone!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q054", "quest": "Bring the guild a shiny rock", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q055", "quest": "What is the Potato Lady's Favorite drink?", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q056", "quest": "Roll a Natural 20", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q057", "quest": "We are a time traveling Guild... Tell us what year we are. WHAT YEAR IS IT?", "xp": null, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q058", "quest": "Follow @BugsyTomes on the grams of insta!", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q059", "quest": "Tell us who rules these lands!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q060", "quest": "WATCH YE A SHOW — and recite to us your favorite part", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q061", "quest": "Grovel for nobility! (It makes the Guild look good)", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q062", "quest": "Find the Foxy Bard and try to guess a language he doesn't know a song in", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q063", "quest": "Seek the Spoonish Queen's Guard and challenge him to a Battle of wits", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q064", "quest": "A certain guild staying with the forge — go learn more", "xp": null, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q065", "quest": "Rule, not a quest — Pickpocketing is strictly prohibited within 10' of the hall", "xp": null, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q066", "quest": "Apothecary at Living History Lane — tell them what ails you", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q067", "quest": "Hug a tree! (It keeps the Druids happy)", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q068", "quest": "Rule / reward note — Temperance and the witch burning: if chosen to be burned as a witch you may take 1 level 1 Spell from the mage tree (once per character)", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q069", "quest": "Bring Us a Piece of the Sun!", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q070", "quest": "Tell Temperance Belowe to have a beautiful day", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q071", "quest": "Have Temperance Belowe tell you their favorite Bible story", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q072", "quest": "Beasts and Baubles — a riddle for brave adventurers", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q073", "quest": "Visit Lizard Queen Leather [name partly obscured] — ask how to become the creature of your dreams", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q074", "quest": "Blackstone's Bath & Boutique — Slimes infestation in the bathhouse: help eradicate this nuisance", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q075", "quest": "WANTED — WALDO: photographic evidence at Louisiana Ren Fest", "xp": null, "currency": 10, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q076", "quest": "Who are the knights in the jousting tournament & what are the names of their steeds?", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q077", "quest": "Elemental Badges at the Sword Master's Challenge", "xp": "2 + [further reward partly obscured]", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q078", "quest": "Star Crescent Casting — has gnome friends! How many?", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q079", "quest": "Thieves Guild — what is the most expensive item in the shire?", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q080", "quest": "Learn about the recorder from Andrew McKee", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q081", "quest": "Florify a modern song + sing it to a guild master", "xp": 2, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q082", "quest": "Make An Art. Show the Guild", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q083", "quest": "Show a Guildmaster your best dance moves", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q084", "quest": "Roll the CURSED Dice — If You Dare!", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q085", "quest": "Talhein note — the bear and the knife: \"I Faut Eh Bear With Eh Nife Onc. Teh Bear Had teh Nife\"", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q086", "quest": "Woo Bubbles", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q087", "quest": "Test your mettle with the blade at the Sword Master's Challenge", "xp": "2 (or Weapon Training)", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q088", "quest": "Necrosa — fun fact about your favorite animal!", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q089", "quest": "Tell us a Happy Pet Story", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q090", "quest": "Raven Wolf Pirate Academy — will teach you how to throw!", "xp": 2, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q091", "quest": "WATCH THE BATTLES OF ORDO and tell us the names of the winners!", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q092", "quest": "Guinea pig challenge strip [partly obscured] — Guinea pig challenge and taming a Jelly Fish", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q093", "quest": "Tip a busker (Board 3)", "xp": "▲", "currency": "◆", "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q094", "quest": "Find ye the furthest point from the guild hall and journey there!", "xp": 2, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q095", "quest": "Visit Imaginarian Adoptorian and learn to properly pet a dragon", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q096", "quest": "Dragon's Hoard — origin of a word [partly obscured] (reads as Candy / Curdy)", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q097", "quest": "Writer's block — write a poem with William Shakespeare", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q098", "quest": "Try to catch a problem at the Dripping Dog Inn [partly obscured]", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q099", "quest": "Notice — SHIRE PATROL 1:00. Raid! 3:30", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q100", "quest": "Follow @HeartwoodCelts on the grams of insta! (Board 3)", "xp": null, "currency": 1, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q101", "quest": "Hail Hydrate or perish", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q102", "quest": "Artistic Faces — wishes to see entertainment. See what song and dance they desire", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q103", "quest": "Hook & Chain — Squidlets! How long does it take to make one?", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q104", "quest": "WANTED — Mandalorian: photographic evidence", "xp": null, "currency": 5, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q105", "quest": "Show Twig your best impression of a tree", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q106", "quest": "Hop merrily to the Lakeview Stage and back! [first word partly cut off]", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q107", "quest": "House of Ordo — try on some Combat Gear! Bring us a self portrait", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q108", "quest": "Bring a Bone Shaped Rock to Zil at Twilight Wisp", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q109", "quest": "Treasure & Loot — seek out hidden chests marked with a !", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q110", "quest": "Angry Rooster Woodworks — seeking talented models! Inquire within!", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q111", "quest": "Think up 3 Intelligent questions about Leather — for Inner Beast", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q112", "quest": "Brooke Birch Tea Shoppe — help performing the \"Sacred song & dance!!\"", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q113", "quest": "Talhein note — \"Mi Hat iz Stol[en]\"", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q114", "quest": "Get in the JAR! Make a stranger laugh — tell us the tale", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q115", "quest": "Social media posts that tag @Dice Knight Adventures", "xp": 1, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q116", "quest": "Past Tyme Perfumerie — find out their two most commonly sold scents", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q117", "quest": "Get advice from the Lord & Lady Mayor", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q118", "quest": "Star Crescent Casting — tell us a Story of a Gargoyle", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q119", "quest": "Tell us about a Book you are reading", "xp": null, "currency": "◆", "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q120", "quest": "Mischief at Fairy Garden Sweets — the guild needs you to investigate", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q121", "quest": "Find \"Death the Faerie\" and present a Rose", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q122", "quest": "Learn how to shimmey from Pandorium Belly dancers", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q123", "quest": "Black Mountain Clothier — find out where the [word reads as mongles] get their fabric", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q124", "quest": "Andrew the Crier strip [cut off at edge]", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}];
-var APP_VERSION = "8";
-var BUILD_DATE = "2026-12-06";
+var APP_VERSION = "9";
+var BUILD_DATE = "2026-12-10";
 var GAME_VERSION = "3.2";
 var LOCATIONS = [{"id": "larf", "name": "Louisiana Renaissance Festival", "file": "quests.json"}];
 var DEFAULT_LOCATION = "larf";
@@ -550,11 +659,151 @@ function blankLocationState() {
   return { done: {}, custom: [], edits: {}, claimed: {}, notes: {}, quests: null };
 }
 
+// ---- Character Sheet ----
+// One sheet for a single player, modelled on the paper DiceKnights v3.2
+// character sheet. It starts completely blank (level 1, nothing
+// selected, every field empty) and the player fills it in. Saved in
+// localStorage with the rest of the state, and carried in Export/Import
+// under the additive "character" key (an export without it imports fine
+// with a blank sheet, same as notes and players before it). One sheet
+// only: no roster, no per-player sheets. It is per device, not per
+// location — the same character travels to every festival, like the
+// party roster. Arcane slots are a plain number the player sets: the
+// app never derives them from level.
+var DICE_TYPES = ["D4", "D6", "D8", "D10", "D12", "D20"];
+var SKILL_QUEST_TIERS = ["I", "II", "III", "Master"];
+var EQUIPMENT_SLOTS = [
+  ["head", "Head"], ["body", "Body"],
+  ["rightHeld", "Right Hand (Held)"], ["rightRing", "Right Hand (Ring)"],
+  ["waist1", "Waist (1)"], ["waist2", "Waist (2)"], ["waist3", "Waist (3)"],
+  ["epic", "Epic Item (one per character)"],
+  ["neck", "Neck / Necklace"], ["back", "Back"], ["glove", "Glove / Arm"],
+  ["leftHeld", "Left Hand (Held)"], ["leftRing", "Left Hand (Ring)"],
+  ["boot", "Boot"]
+];
+
+function blankCharacter() {
+  return {
+    class: "",
+    name: "",
+    personhood: "",
+    level: 1,
+    maxHearts: 0,
+    currentHearts: 0,
+    combatBonus: "",
+    combatDefense: "",
+    classBonus: "",
+    dice: [],
+    equipment: { head: "", body: "", rightHeld: "", rightRing: "", waist1: "", waist2: "", waist3: "", belt: false, epic: "", neck: "", back: "", glove: "", leftHeld: "", leftRing: "", boot: "" },
+    arcaneSlots: "",
+    arcaneItems: [],
+    weapons: [],
+    armor: [],
+    items: [],
+    guild1: "", guild1Rank: "", guild2: "", guild2Rank: "",
+    skillQuests: { strength: [], agility: [], mind: [] },
+    zenni: "",
+    xpGems: "",
+    xp: "",
+    skills: [],
+    journal: []
+  };
+}
+
+function asText(v) { return (typeof v === "string") ? v : (v === null || v === undefined) ? "" : String(v); }
+
+function cleanRowList(list, fields) {
+  if (!Array.isArray(list)) return [];
+  var out = [];
+  list.forEach(function (row) {
+    if (!row || typeof row !== "object") return;
+    var clean = {};
+    fields.forEach(function (f) { clean[f] = asText(row[f]); });
+    out.push(clean);
+  });
+  return out;
+}
+
+function cleanTierList(list) {
+  if (!Array.isArray(list)) return [];
+  return list.filter(function (t) { return SKILL_QUEST_TIERS.indexOf(t) >= 0; });
+}
+
+// Fill a stored/imported character with blank defaults for anything
+// missing or the wrong shape. Never throws; a non-object imports blank.
+function normalizeCharacter(c) {
+  var blank = blankCharacter();
+  if (!c || typeof c !== "object" || Array.isArray(c)) return blank;
+  var out = blank;
+  out.class = (c.class === "Warrior" || c.class === "Rogue" || c.class === "Mage") ? c.class : "";
+  out.name = asText(c.name);
+  out.personhood = asText(c.personhood);
+  var level = parseInt(c.level, 10);
+  out.level = (isFinite(level)) ? Math.max(1, Math.min(50, level)) : 1;
+  var maxH = parseInt(c.maxHearts, 10);
+  out.maxHearts = (isFinite(maxH)) ? Math.max(0, Math.min(20, maxH)) : 0;
+  var curH = parseInt(c.currentHearts, 10);
+  out.currentHearts = (isFinite(curH)) ? Math.max(0, Math.min(out.maxHearts, curH)) : 0;
+  out.combatBonus = asText(c.combatBonus);
+  out.combatDefense = asText(c.combatDefense);
+  out.classBonus = asText(c.classBonus);
+  if (Array.isArray(c.dice)) {
+    c.dice.forEach(function (d) {
+      if (!d || typeof d !== "object") return;
+      if (DICE_TYPES.indexOf(d.type) < 0) return;
+      var n = parseInt(d.count, 10);
+      out.dice.push({ type: d.type, count: (isFinite(n)) ? Math.max(1, Math.min(9, n)) : 1 });
+    });
+  }
+  if (c.equipment && typeof c.equipment === "object" && !Array.isArray(c.equipment)) {
+    EQUIPMENT_SLOTS.forEach(function (slot) {
+      if (slot[0] === "belt") return;
+      out.equipment[slot[0]] = asText(c.equipment[slot[0]]);
+    });
+    out.equipment.belt = !!c.equipment.belt;
+  }
+  out.arcaneSlots = asText(c.arcaneSlots);
+  out.arcaneItems = cleanRowList(c.arcaneItems, ["name", "notes"]);
+  out.weapons = cleanRowList(c.weapons, ["name", "bonus"]);
+  out.armor = cleanRowList(c.armor, ["name", "bonus"]);
+  out.items = cleanRowList(c.items, ["name", "notes"]);
+  out.guild1 = asText(c.guild1);
+  out.guild1Rank = asText(c.guild1Rank);
+  out.guild2 = asText(c.guild2);
+  out.guild2Rank = asText(c.guild2Rank);
+  if (c.skillQuests && typeof c.skillQuests === "object" && !Array.isArray(c.skillQuests)) {
+    out.skillQuests.strength = cleanTierList(c.skillQuests.strength);
+    out.skillQuests.agility = cleanTierList(c.skillQuests.agility);
+    out.skillQuests.mind = cleanTierList(c.skillQuests.mind);
+  }
+  out.zenni = asText(c.zenni);
+  out.xpGems = asText(c.xpGems);
+  out.xp = asText(c.xp);
+  out.skills = cleanRowList(c.skills, ["name", "notes"]);
+  if (Array.isArray(c.journal)) {
+    c.journal.forEach(function (entry) {
+      if (!entry || typeof entry !== "object") return;
+      var text = asText(entry.text);
+      if (!text.trim()) return;
+      out.journal.push({ date: asText(entry.date), text: text });
+    });
+  }
+  return out;
+}
+
+// True when the sheet is still exactly as it starts: blank.
+function characterIsBlank(c) {
+  c = normalizeCharacter(c);
+  var blank = blankCharacter();
+  return JSON.stringify(c) === JSON.stringify(blank);
+}
+
 function defaultState() {
   var st = blankLocationState();
   st.locationId = DEFAULT_LOCATION;
   st.locationStates = {};
   st.players = [{ key: DEFAULT_PLAYER.key, name: DEFAULT_PLAYER.name, role: "" }];
+  st.character = blankCharacter();
   return st;
 }
 
@@ -597,6 +846,9 @@ function normalizeState(st) {
   }
   // The active location's fields live on the top level for the rest of
   // the app; normalizeLocationState above already filled them in.
+  // The character sheet is top-level too (one sheet, shared across
+  // locations); a state without one gets a blank sheet.
+  st.character = normalizeCharacter(st.character);
   return st;
 }
 
@@ -1608,6 +1860,11 @@ function render() {
     });
   }
 
+  // The character sheet is rebuilt from state too, and the active view
+  // (Quests or Character Sheet) is re-applied.
+  renderSheet();
+  showView(currentView);
+
   wireTickScroll();
 }
 
@@ -1646,6 +1903,573 @@ function renderJumpRow(groups) {
       }
     });
     row.appendChild(b);
+  });
+}
+
+// ---- Character Sheet ----
+// One blank sheet for a single player. Typing in a field saves it
+// straight away (saveState, no re-render) so focus is never stolen
+// mid-word; buttons that change the shape of the sheet (add/remove a
+// row, pick a class, tap a heart) re-render the sheet only — never the
+// quest list.
+var currentView = "quests"; // view-only: never saved, never exported
+
+function showView(view) {
+  currentView = (view === "sheet") ? "sheet" : "quests";
+  $("view-quests").hidden = (currentView !== "quests");
+  $("view-sheet").hidden = (currentView !== "sheet");
+  $("tab-quests").classList.toggle("active", currentView === "quests");
+  $("tab-sheet").classList.toggle("active", currentView === "sheet");
+  $("tab-quests").setAttribute("aria-selected", currentView === "quests" ? "true" : "false");
+  $("tab-sheet").setAttribute("aria-selected", currentView === "sheet" ? "true" : "false");
+}
+
+$("tab-quests").addEventListener("click", function () { showView("quests"); });
+$("tab-sheet").addEventListener("click", function () { showView("sheet"); });
+
+function sheetEl(tag, cls, text) {
+  var el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined && text !== null) el.textContent = text;
+  return el;
+}
+
+// Text/number inputs: save on every keystroke, never re-render.
+function bindSheetInput(input, apply) {
+  input.addEventListener("input", function () {
+    apply(input.value);
+    saveState();
+  });
+}
+
+// Two-tap delete, like quest and player deletes elsewhere in the app.
+function armableDel(btn, fn) {
+  btn.addEventListener("click", function () {
+    if (!btn.classList.contains("armed")) {
+      btn.classList.add("armed");
+      btn.textContent = "Sure?";
+      setTimeout(function () {
+        btn.classList.remove("armed");
+        btn.textContent = "✕";
+      }, 3000);
+      return;
+    }
+    fn();
+  });
+}
+
+function sheetTextField(parent, labelText, value, placeholder, apply, inputType) {
+  parent.appendChild(sheetEl("label", "field", labelText));
+  var input = document.createElement("input");
+  input.type = inputType || "text";
+  input.value = value;
+  if (placeholder) input.placeholder = placeholder;
+  bindSheetInput(input, apply);
+  parent.appendChild(input);
+  return input;
+}
+
+function sheetRowDel(parent, onDelete) {
+  var del = sheetEl("button", "row-del", "✕");
+  del.type = "button";
+  del.setAttribute("aria-label", "Remove row");
+  armableDel(del, onDelete);
+  parent.appendChild(del);
+  return del;
+}
+
+function todayLocal() {
+  var d = new Date();
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+
+function buildHeartsRow(container, count, filled, onPick) {
+  container.innerHTML = "";
+  for (var i = 1; i <= count; i++) {
+    (function (n) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "heart-btn" + (n <= filled ? "" : " off");
+      b.setAttribute("aria-label", "Heart " + n);
+      b.textContent = (n <= filled) ? "♥" : "♡";
+      b.addEventListener("click", function () { onPick(n); });
+      container.appendChild(b);
+    })(i);
+  }
+}
+
+function bonusTotal(list) {
+  if (!list.length) return "—";
+  var total = 0, any = false;
+  list.forEach(function (row) {
+    var v = parseFloat(row.bonus);
+    if (isFinite(v)) { total += v; any = true; }
+  });
+  if (!any) return "—";
+  total = Math.round(total * 100) / 100;
+  return (total > 0 ? "+" : "") + total;
+}
+
+function renderSheet() {
+  var wrap = $("view-sheet");
+  wrap.innerHTML = "";
+  var c = state.character;
+  var sheet = sheetEl("div", "sheet");
+  wrap.appendChild(sheet);
+
+  sheet.appendChild(sheetEl("h2", null, "📜 Character Sheet"));
+  sheet.appendChild(sheetEl("p", "sheet-hint", "Your character, on one page. Everything here is saved on this device as you type, and rides along when you Export."));
+
+  // Class
+  sheet.appendChild(sheetEl("h3", null, "Class"));
+  var classRow = sheetEl("div", "class-pick");
+  ["Warrior", "Rogue", "Mage"].forEach(function (cls) {
+    var b = sheetEl("button", "class-btn" + (c.class === cls ? " active" : ""), cls);
+    b.type = "button";
+    b.addEventListener("click", function () {
+      c.class = (c.class === cls) ? "" : cls;
+      saveState();
+      renderSheet();
+    });
+    classRow.appendChild(b);
+  });
+  sheet.appendChild(classRow);
+  if (!c.class) sheet.appendChild(sheetEl("p", "sheet-note", "Choose a class above."));
+
+  // Name / Personhood
+  sheetTextField(sheet, "Character / Name", c.name, "Your character's name", function (v) { c.name = v; });
+  sheetTextField(sheet, "Personhood (Race)", c.personhood, "Your character's race", function (v) { c.personhood = v; });
+
+  // Level
+  sheet.appendChild(sheetEl("h3", null, "Level"));
+  var levelRow = sheetEl("div", "level-row");
+  var minus = sheetEl("button", "step-btn", "−");
+  minus.type = "button";
+  minus.disabled = c.level <= 1;
+  minus.setAttribute("aria-label", "Level down");
+  minus.addEventListener("click", function () {
+    c.level = Math.max(1, c.level - 1);
+    saveState();
+    renderSheet();
+  });
+  var levelInput = document.createElement("input");
+  levelInput.type = "number";
+  levelInput.min = "1";
+  levelInput.max = "50";
+  levelInput.value = c.level;
+  levelInput.setAttribute("aria-label", "Level (1–50)");
+  levelInput.addEventListener("change", function () {
+    var v = parseInt(levelInput.value, 10);
+    c.level = isFinite(v) ? Math.max(1, Math.min(50, v)) : 1;
+    saveState();
+    renderSheet();
+  });
+  var plus = sheetEl("button", "step-btn", "+");
+  plus.type = "button";
+  plus.disabled = c.level >= 50;
+  plus.setAttribute("aria-label", "Level up");
+  plus.addEventListener("click", function () {
+    c.level = Math.min(50, c.level + 1);
+    saveState();
+    renderSheet();
+  });
+  levelRow.appendChild(minus);
+  levelRow.appendChild(levelInput);
+  levelRow.appendChild(plus);
+  sheet.appendChild(levelRow);
+
+  // Hearts
+  sheet.appendChild(sheetEl("h3", null, "Hearts"));
+  sheet.appendChild(sheetEl("label", "field", "Maximum ♥ (tap to set)"));
+  var maxRow = sheetEl("div", "hearts-row");
+  buildHeartsRow(maxRow, 20, c.maxHearts, function (n) {
+    c.maxHearts = n;
+    if (c.currentHearts > n) c.currentHearts = n;
+    saveState();
+    renderSheet();
+  });
+  sheet.appendChild(maxRow);
+  var maxActions = sheetEl("div", "hearts-actions");
+  var maxClear = sheetEl("button", "mini-btn", "✕ Clear maximum");
+  maxClear.type = "button";
+  maxClear.addEventListener("click", function () {
+    c.maxHearts = 0;
+    c.currentHearts = 0;
+    saveState();
+    renderSheet();
+  });
+  maxActions.appendChild(maxClear);
+  sheet.appendChild(maxActions);
+  sheet.appendChild(sheetEl("label", "field", "Current ♥ (tap to set)"));
+  if (c.maxHearts === 0) {
+    sheet.appendChild(sheetEl("p", "sheet-note", "Set maximum hearts above first."));
+  } else {
+    var curRow = sheetEl("div", "hearts-row");
+    buildHeartsRow(curRow, c.maxHearts, c.currentHearts, function (n) {
+      c.currentHearts = n;
+      saveState();
+      renderSheet();
+    });
+    sheet.appendChild(curRow);
+    var curActions = sheetEl("div", "hearts-actions");
+    var fullBtn = sheetEl("button", "mini-btn", "♥ Heal to full");
+    fullBtn.type = "button";
+    fullBtn.addEventListener("click", function () {
+      c.currentHearts = c.maxHearts;
+      saveState();
+      renderSheet();
+    });
+    curActions.appendChild(fullBtn);
+    sheet.appendChild(curActions);
+  }
+
+  // Combat numbers
+  sheet.appendChild(sheetEl("h3", null, "Combat"));
+  var combatRow = sheetEl("div", "row3");
+  sheet.appendChild(combatRow);
+  var cbBox = sheetEl("div");
+  combatRow.appendChild(cbBox);
+  sheetTextField(cbBox, "Combat Bonus", c.combatBonus, "e.g. +7", function (v) { c.combatBonus = v; });
+  var cdBox = sheetEl("div");
+  combatRow.appendChild(cdBox);
+  sheetTextField(cdBox, "Combat Defense", c.combatDefense, "e.g. -3", function (v) { c.combatDefense = v; });
+  var classBox = sheetEl("div");
+  combatRow.appendChild(classBox);
+  sheetTextField(classBox, "Class Bonus", c.classBonus, "e.g. +4", function (v) { c.classBonus = v; });
+
+  // Combat dice
+  sheet.appendChild(sheetEl("h3", null, "Combat Dice"));
+  var diceSummary = sheetEl("p", "dice-summary",
+    c.dice.length ? c.dice.map(function (d) { return d.count + "×" + d.type; }).join(" + ") : "No combat dice yet — add your dice below.");
+  sheet.appendChild(diceSummary);
+  c.dice.forEach(function (d, idx) {
+    var row = sheetEl("div", "list-row");
+    var sel = document.createElement("select");
+    sel.setAttribute("aria-label", "Die type");
+    DICE_TYPES.forEach(function (t) {
+      var opt = document.createElement("option");
+      opt.value = t;
+      opt.textContent = t;
+      if (t === d.type) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener("change", function () {
+      d.type = sel.value;
+      saveState();
+      renderSheet();
+    });
+    row.appendChild(sel);
+    var count = document.createElement("input");
+    count.type = "number";
+    count.className = "count";
+    count.min = "1";
+    count.max = "9";
+    count.value = d.count;
+    count.setAttribute("aria-label", "How many");
+    count.addEventListener("change", function () {
+      var v = parseInt(count.value, 10);
+      d.count = isFinite(v) ? Math.max(1, Math.min(9, v)) : 1;
+      saveState();
+      renderSheet();
+    });
+    row.appendChild(count);
+    sheetRowDel(row, function () {
+      c.dice.splice(idx, 1);
+      saveState();
+      renderSheet();
+    });
+    sheet.appendChild(row);
+  });
+  var addDice = sheetEl("button", "add-row-btn", "＋ Add dice");
+  addDice.type = "button";
+  addDice.addEventListener("click", function () {
+    c.dice.push({ type: "D20", count: 1 });
+    saveState();
+    renderSheet();
+  });
+  sheet.appendChild(addDice);
+
+  // Equipment
+  sheet.appendChild(sheetEl("h3", null, "Equipment"));
+  sheet.appendChild(sheetEl("p", "sheet-note", "Most weapons & armor need Weapon Use or Armor Use to equip."));
+  EQUIPMENT_SLOTS.forEach(function (slot) {
+    var key = slot[0], label = slot[1];
+    if (key === "epic") {
+      var beltLab = sheetEl("label", "field", "Belt");
+      var beltRow = sheetEl("div", "list-row");
+      var belt = document.createElement("input");
+      belt.type = "checkbox";
+      belt.className = "box";
+      belt.checked = !!c.equipment.belt;
+      belt.setAttribute("aria-label", "Belt worn");
+      belt.addEventListener("change", function () {
+        c.equipment.belt = belt.checked;
+        saveState();
+      });
+      beltRow.appendChild(belt);
+      beltRow.appendChild(sheetEl("span", null, c.equipment.belt ? "Belt worn" : "No belt"));
+      sheet.appendChild(beltLab);
+      sheet.appendChild(beltRow);
+    }
+    sheetTextField(sheet, label, c.equipment[key], "", function (v) { c.equipment[key] = v; });
+  });
+
+  // Arcane items
+  sheet.appendChild(sheetEl("h3", null, "Arcane Items"));
+  sheet.appendChild(sheetEl("p", "sheet-note", "Arcane items are limited by the number of slots a character has. See your level up chart."));
+  sheetTextField(sheet, "Arcane Slots", c.arcaneSlots, "e.g. 4", function (v) { c.arcaneSlots = v; }, "number");
+  c.arcaneItems.forEach(function (item, idx) {
+    var row = sheetEl("div", "list-row");
+    var name = document.createElement("input");
+    name.type = "text";
+    name.value = item.name;
+    name.placeholder = "Arcane item";
+    name.setAttribute("aria-label", "Arcane item name");
+    bindSheetInput(name, function (v) { item.name = v; });
+    row.appendChild(name);
+    var notes = document.createElement("input");
+    notes.type = "text";
+    notes.value = item.notes;
+    notes.placeholder = "Notes";
+    notes.setAttribute("aria-label", "Arcane item notes");
+    bindSheetInput(notes, function (v) { item.notes = v; });
+    row.appendChild(notes);
+    sheetRowDel(row, function () {
+      c.arcaneItems.splice(idx, 1);
+      saveState();
+      renderSheet();
+    });
+    sheet.appendChild(row);
+  });
+  var addArcane = sheetEl("button", "add-row-btn", "＋ Add arcane item");
+  addArcane.type = "button";
+  addArcane.addEventListener("click", function () {
+    c.arcaneItems.push({ name: "", notes: "" });
+    saveState();
+    renderSheet();
+  });
+  sheet.appendChild(addArcane);
+
+  // Items: weapons / armor & shields / items, each with a total bonus
+  // where bonuses apply.
+  sheet.appendChild(sheetEl("h3", null, "Items"));
+  function bonusList(title, list, addLabel) {
+    sheet.appendChild(sheetEl("label", "field", title));
+    var totalEl = sheetEl("p", "total-line", "Total Bonus: " + bonusTotal(list));
+    function refreshTotal() { totalEl.textContent = "Total Bonus: " + bonusTotal(list); }
+    list.forEach(function (row, idx) {
+      var r = sheetEl("div", "list-row");
+      var name = document.createElement("input");
+      name.type = "text";
+      name.value = row.name;
+      name.placeholder = title === "Weapons" ? "Weapon" : "Armor / shield";
+      name.setAttribute("aria-label", title + " name");
+      bindSheetInput(name, function (v) { row.name = v; });
+      r.appendChild(name);
+      var bonus = document.createElement("input");
+      bonus.type = "text";
+      bonus.className = "bonus";
+      bonus.value = row.bonus;
+      bonus.placeholder = "+3";
+      bonus.setAttribute("aria-label", title + " bonus");
+      bonus.addEventListener("input", function () {
+        row.bonus = bonus.value;
+        saveState();
+        refreshTotal();
+      });
+      r.appendChild(bonus);
+      sheetRowDel(r, function () {
+        list.splice(idx, 1);
+        saveState();
+        renderSheet();
+      });
+      sheet.appendChild(r);
+    });
+    sheet.appendChild(totalEl);
+    var add = sheetEl("button", "add-row-btn", addLabel);
+    add.type = "button";
+    add.addEventListener("click", function () {
+      list.push({ name: "", bonus: "" });
+      saveState();
+      renderSheet();
+    });
+    sheet.appendChild(add);
+  }
+  bonusList("Weapons", c.weapons, "＋ Add weapon");
+  bonusList("Armor & Shields", c.armor, "＋ Add armor / shield");
+  sheet.appendChild(sheetEl("label", "field", "Items"));
+  c.items.forEach(function (item, idx) {
+    var row = sheetEl("div", "list-row");
+    var name = document.createElement("input");
+    name.type = "text";
+    name.value = item.name;
+    name.placeholder = "Item";
+    name.setAttribute("aria-label", "Item name");
+    bindSheetInput(name, function (v) { item.name = v; });
+    row.appendChild(name);
+    var notes = document.createElement("input");
+    notes.type = "text";
+    notes.value = item.notes;
+    notes.placeholder = "Notes";
+    notes.setAttribute("aria-label", "Item notes");
+    bindSheetInput(notes, function (v) { item.notes = v; });
+    row.appendChild(notes);
+    sheetRowDel(row, function () {
+      c.items.splice(idx, 1);
+      saveState();
+      renderSheet();
+    });
+    sheet.appendChild(row);
+  });
+  var addItem = sheetEl("button", "add-row-btn", "＋ Add item");
+  addItem.type = "button";
+  addItem.addEventListener("click", function () {
+    c.items.push({ name: "", notes: "" });
+    saveState();
+    renderSheet();
+  });
+  sheet.appendChild(addItem);
+
+  // Guilds
+  sheet.appendChild(sheetEl("h3", null, "Guilds"));
+  var g1 = sheetEl("div", "row2");
+  sheet.appendChild(g1);
+  var g1a = sheetEl("div");
+  g1.appendChild(g1a);
+  sheetTextField(g1a, "Guild #1", c.guild1, "", function (v) { c.guild1 = v; });
+  var g1b = sheetEl("div");
+  g1.appendChild(g1b);
+  sheetTextField(g1b, "Rank", c.guild1Rank, "", function (v) { c.guild1Rank = v; });
+  var g2 = sheetEl("div", "row2");
+  sheet.appendChild(g2);
+  var g2a = sheetEl("div");
+  g2.appendChild(g2a);
+  sheetTextField(g2a, "Guild #2", c.guild2, "", function (v) { c.guild2 = v; });
+  var g2b = sheetEl("div");
+  g2.appendChild(g2b);
+  sheetTextField(g2b, "Rank", c.guild2Rank, "", function (v) { c.guild2Rank = v; });
+
+  // Skill quests
+  sheet.appendChild(sheetEl("h3", null, "Skill Quests"));
+  var sqGrid = sheetEl("div", "sq-grid");
+  [["strength", "Strength"], ["agility", "Agility"], ["mind", "Mind"]].forEach(function (pair) {
+    var key = pair[0], title = pair[1];
+    var col = sheetEl("div", "sq-col");
+    col.appendChild(sheetEl("h4", null, title));
+    SKILL_QUEST_TIERS.forEach(function (tier) {
+      var lab = document.createElement("label");
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = c.skillQuests[key].indexOf(tier) >= 0;
+      cb.addEventListener("change", function () {
+        var at = c.skillQuests[key].indexOf(tier);
+        if (cb.checked && at < 0) c.skillQuests[key].push(tier);
+        if (!cb.checked && at >= 0) c.skillQuests[key].splice(at, 1);
+        saveState();
+      });
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(tier));
+      col.appendChild(lab);
+    });
+    sqGrid.appendChild(col);
+  });
+  sheet.appendChild(sqGrid);
+
+  // Zenni / XP gems / XP
+  sheet.appendChild(sheetEl("h3", null, "Zenni & XP"));
+  var moneyRow = sheetEl("div", "row2");
+  sheet.appendChild(moneyRow);
+  var zBox = sheetEl("div");
+  moneyRow.appendChild(zBox);
+  sheetTextField(zBox, "Zenni ◆", c.zenni, "0", function (v) { c.zenni = v; }, "number");
+  var gBox = sheetEl("div");
+  moneyRow.appendChild(gBox);
+  sheetTextField(gBox, "XP Gems", c.xpGems, "0", function (v) { c.xpGems = v; }, "number");
+  sheet.appendChild(sheetEl("label", "field", "XP (toward next level)"));
+  var xpLine = sheetEl("div", "xp-line");
+  var xpInput = document.createElement("input");
+  xpInput.type = "number";
+  xpInput.min = "0";
+  xpInput.value = c.xp;
+  xpInput.placeholder = "0";
+  xpInput.setAttribute("aria-label", "XP toward next level");
+  bindSheetInput(xpInput, function (v) { c.xp = v; });
+  xpLine.appendChild(xpInput);
+  xpLine.appendChild(sheetEl("span", null, "/ 12"));
+  sheet.appendChild(xpLine);
+
+  // Skills & spells
+  sheet.appendChild(sheetEl("h3", null, "Skills & Spells"));
+  c.skills.forEach(function (skill, idx) {
+    var row = sheetEl("div", "list-row");
+    var name = document.createElement("input");
+    name.type = "text";
+    name.value = skill.name;
+    name.placeholder = "Skill / spell";
+    name.setAttribute("aria-label", "Skill or spell name");
+    bindSheetInput(name, function (v) { skill.name = v; });
+    row.appendChild(name);
+    var notes = document.createElement("input");
+    notes.type = "text";
+    notes.value = skill.notes;
+    notes.placeholder = "Notes";
+    notes.setAttribute("aria-label", "Skill or spell notes");
+    bindSheetInput(notes, function (v) { skill.notes = v; });
+    row.appendChild(notes);
+    sheetRowDel(row, function () {
+      c.skills.splice(idx, 1);
+      saveState();
+      renderSheet();
+    });
+    sheet.appendChild(row);
+  });
+  var addSkill = sheetEl("button", "add-row-btn", "＋ Add skill / spell");
+  addSkill.type = "button";
+  addSkill.addEventListener("click", function () {
+    c.skills.push({ name: "", notes: "" });
+    saveState();
+    renderSheet();
+  });
+  sheet.appendChild(addSkill);
+
+  // Journal
+  sheet.appendChild(sheetEl("h3", null, "Journal"));
+  sheet.appendChild(sheetEl("p", "sheet-hint", "Log skills and spells as you learn them, and anything else worth remembering about this character."));
+  var jDate = document.createElement("input");
+  jDate.type = "date";
+  jDate.value = todayLocal();
+  jDate.setAttribute("aria-label", "Journal entry date");
+  sheet.appendChild(jDate);
+  var jText = document.createElement("textarea");
+  jText.placeholder = "What happened? A new skill, a spell learned, a level gained…";
+  jText.setAttribute("aria-label", "Journal entry");
+  sheet.appendChild(jText);
+  var jAdd = sheetEl("button", "add-row-btn", "＋ Add to journal");
+  jAdd.type = "button";
+  jAdd.addEventListener("click", function () {
+    if (!jText.value.trim()) return;
+    c.journal.unshift({ date: jDate.value || todayLocal(), text: jText.value.trim() });
+    saveState();
+    renderSheet();
+  });
+  sheet.appendChild(jAdd);
+  c.journal.forEach(function (entry, idx) {
+    var je = sheetEl("div", "journal-entry");
+    var head = sheetEl("div", "j-head");
+    head.appendChild(sheetEl("span", "j-date", entry.date || "No date"));
+    var del = sheetEl("button", "row-del", "✕");
+    del.type = "button";
+    del.setAttribute("aria-label", "Remove journal entry");
+    armableDel(del, function () {
+      c.journal.splice(idx, 1);
+      saveState();
+      renderSheet();
+    });
+    head.appendChild(del);
+    je.appendChild(head);
+    je.appendChild(sheetEl("p", "j-text", entry.text));
+    sheet.appendChild(je);
   });
 }
 
@@ -1760,6 +2584,7 @@ $("next-btn").addEventListener("click", pickNext);
 //   "claimed": [ids],
 //   "notes": { "<quest id>": "written answer or note" },
 //   "players": [{ "key", "name", "role" }, ...]
+//   "character": { the single character sheet, or null }
 // }
 // xp/currency keep their exact value: a number is a written amount, a
 // string is board wording (including a bare "▲"/"◆" for guild-awarded),
@@ -1767,7 +2592,8 @@ $("next-btn").addEventListener("click", pickNext);
 // that has one; a v1 file without a "notes" field imports fine — notes
 // just start empty (see migrateExport, which never rejects a file for
 // missing notes). "players" is the party roster; a v1 file without it
-// imports as the family three (Edd, Heather, Charlie).
+// imports as the family three (Edd, Heather, Charlie). "character" is
+// the character sheet; a v1 file without it imports with a blank sheet.
 
 // migrateExport — the single route every import goes through (importState
 // below and any future import path). It takes a parsed JSON value and
@@ -1867,7 +2693,8 @@ function exportState() {
       ticks: ticks,
       claimed: claimed,
       notes: notes,
-      players: state.players.map(function (p) { return { key: p.key, name: p.name, role: p.role || "" }; })
+      players: state.players.map(function (p) { return { key: p.key, name: p.name, role: p.role || "" }; }),
+      character: JSON.parse(JSON.stringify(state.character))
     };
     var json = JSON.stringify(payload, null, 2);
     var now = new Date();
@@ -1886,10 +2713,12 @@ function exportState() {
     }, 1000);
     var customCount = list.filter(function (q) { return q.custom; }).length;
     var noteCount = Object.keys(notes).length;
+    var hasSheet = !characterIsBlank(state.character);
     showShareMsg("Exported " + list.length + " quests" +
       (customCount ? " (" + customCount + " added by you)" : "") +
       ", " + state.players.length + " player" + (state.players.length === 1 ? "" : "s") +
       (noteCount ? " with " + noteCount + " note" + (noteCount === 1 ? "" : "s") : "") +
+      (hasSheet ? " and your character sheet" : "") +
       " — saved as " + fname + ". Share the file with Spike to update the main version.", false);
   } catch (e) {
     showShareMsg("Export failed — nothing was changed. (" + (e && e.message ? e.message : "unknown error") + ")", true);
@@ -2111,6 +2940,10 @@ function importState(data) {
   state.claimed = newClaimed;
   state.notes = newNotes;
   state.players = players;
+  // Character sheet: exports from this version carry a "character"
+  // object. Older v1 exports don't — those import with a blank sheet.
+  state.character = normalizeCharacter(
+    (data.character && typeof data.character === "object") ? data.character : null);
   saveState();
   editingReward = null;
   editingNote = null;
@@ -2121,7 +2954,8 @@ function importState(data) {
     ", " + players.length + " player" + (players.length === 1 ? "" : "s") +
     " — " + tickTotal + " tick" + (tickTotal === 1 ? "" : "s") +
     ", " + claimedTotal + " reward" + (claimedTotal === 1 ? "" : "s") + " claimed" +
-    (noteTotal ? ", " + noteTotal + " note" + (noteTotal === 1 ? "" : "s") : "") + ".";
+    (noteTotal ? ", " + noteTotal + " note" + (noteTotal === 1 ? "" : "s") : "") +
+    (!characterIsBlank(state.character) ? ", character sheet included" : "") + ".";
   if (skipped) msg += " (" + skipped + " entries skipped.)";
   return { ok: true, message: msg };
 }
@@ -2361,7 +3195,7 @@ var importTimer = null;
 $("settings-import-btn").addEventListener("click", function () {
   if (!importArmed) {
     importArmed = true;
-    settingsMsg("import-area", "Import replaces your current game — every tick, note, added quest and reward change will be replaced by the file. Export first if you want a backup, then tap Import again to choose a file.", "warn");
+    settingsMsg("import-area", "Import replaces your current game — every tick, note, added quest, reward change and your character sheet will be replaced by the file. Export first if you want a backup, then tap Import again to choose a file.", "warn");
     if (importTimer) clearTimeout(importTimer);
     importTimer = setTimeout(function () {
       importArmed = false;

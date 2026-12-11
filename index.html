@@ -430,6 +430,10 @@
   }
   .sheet h3:first-of-type { margin-top: 14px; }
   .sheet p.sheet-hint { margin: 0 0 10px; font-size: 14px; color: #4a3a6b; }
+  .sheet-share-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
+  .sheet-msg { font-size: 14px; min-height: 20px; margin: 4px 0 0; }
+  .sheet-msg.ok { color: #2e6b34; }
+  .sheet-msg.err { color: #a33; }
   .sheet p.sheet-note { margin: 6px 0 0; font-size: 13px; color: #4a3a6b; font-style: italic; }
   .sheet label.field { display: block; font-size: 15px; font-weight: 700; margin: 12px 0 5px; color: #241640; }
   .sheet input[type="text"], .sheet input[type="number"], .sheet select, .sheet textarea {
@@ -524,7 +528,7 @@
     <p class="progress-label" id="progress-label"></p>
   </div>
   <div class="share-row">
-    <button class="share-btn" id="export-btn" type="button">⬇ Export</button>
+    <button class="share-btn" id="export-btn" type="button">⬇ Export Quests</button>
     <button class="share-btn clear" id="clear-marks-btn" type="button">🧹 Clear ticks &amp; claims</button>
     <button class="share-btn alt" id="settings-btn" type="button" aria-label="Settings">⚙️ Settings</button>
   </div>
@@ -552,9 +556,9 @@
     </div>
     <div class="settings-section">
       <h3>Backup</h3>
-      <button type="button" class="settings-btn" id="settings-import-btn">⬆ Import backup</button>
+      <button type="button" class="settings-btn" id="settings-import-btn">⬆ Import Quests</button>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
-      <p class="settings-hint">Restores a Dice Knights backup file. Import replaces your current game.</p>
+      <p class="settings-hint">Restores a Dice Knights quest backup file. Import replaces your current quest log — your character sheet is not touched.</p>
       <div class="settings-area" id="import-area" aria-live="polite"></div>
     </div>
     <div class="settings-section">
@@ -635,7 +639,7 @@ var FAMILY_PLAYERS = [{"key": "edd", "name": "Edd", "role": "Bladesinger · tank
 var DEFAULT_PLAYER = { key: "p1", name: "Player 1", role: "" };
 var MAX_PLAYERS = 8;
 var QUESTS = [{"id": "q001", "quest": "IRL Strength Quests — Lvl 1: Do 10 each Pushups, Situps, Squats", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q002", "quest": "IRL Strength Quests — Lvl 2: Do 20 each Pushups, Situps, Squats", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q003", "quest": "IRL Strength Quests — Lvl 3: Do 40 each Pushups, Situps, Squats", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q004", "quest": "IRL Strength Quests — Master: Do 80 each Pushups, Situps, Squats", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q005", "quest": "IRL Agility Quests — Lvl 1: While standing on one foot, write your name with your non-dominant hand, legibly", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q006", "quest": "IRL Agility Quests — Lvl 2: Beat the Dexterity game on easy mode", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q007", "quest": "IRL Agility Quests — Lvl 3: Learn and perform the Circle & Cross", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q008", "quest": "IRL Agility Quests — Master: Beat the Dexterity game on hard mode", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q009", "quest": "IRL Mind Quests — Lvl 1: Answer the starting riddle", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q010", "quest": "IRL Mind Quests — Lvl 2: Solve a Simple Blacksmith Puzzle", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q011", "quest": "IRL Mind Quests — Lvl 3: Finish the Magi's Labyrinth", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q012", "quest": "IRL Mind Quests — Master: Solve the Hard Blacksmith Puzzle", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q013", "quest": "Find the balancing Rosie & complete his tasks", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q014", "quest": "WARRIORS! — Name 5 Famous Masters of Combat from 5 Realms or Legends", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q015", "quest": "ROGUES! — Name 5 Famous Scoundrels from 5 Realms or Legends", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q016", "quest": "MAGES! — Name 5 Famous Archmagi from 5 Realms or Legends", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q017", "quest": "Name Deities from different Pantheons", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q018", "quest": "Can you learn the 5 facts about Talhein?", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q019", "quest": "Mi Favret Drink — Talhein note: \"Mi Favret Drink iz teh Dew from Eh Mountain\"", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q020", "quest": "Touch grass", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q021", "quest": "Ha-Yah!", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q022", "quest": "Escape Rooms — prove how great our heroes are by Escaping!", "xp": "2 (attempt) / 3 (succeed) + \"Exalted\"", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q023", "quest": "Teamwork makes the dream work! — Team up with another party / solo player", "xp": "+1 extra XP on 1 quest", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q024", "quest": "Discover your favorite flavor at Sir-Salsa-lot", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q025", "quest": "Test your Charisma at Celtic Leatherworks", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q026", "quest": "Holzbecher Eber's Wood — can you find his sword in the stone?", "xp": "▲", "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q027", "quest": "Hat and Mustache — share with them your best dad joke!", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q028", "quest": "Seek the tallest rose seller and withstand your PUN-ishment", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q029", "quest": "Find the tallest member of the Shire and get the highest of 5's", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q030", "quest": "Cheese fortune teller — find out where she gets her Cheese", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q031", "quest": "Raben- Metalsmything note [partly obscured] — metalsmithing challenge for brave adventurers", "xp": null, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q032", "quest": "Easy XP Zone — Follow on Facebook: Dice Knight Adventures", "xp": 1, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q033", "quest": "Easy XP Zone — Follow on Instagram: Dice Knight Adventures", "xp": 1, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q034", "quest": "Easy XP Zone — Join the Email list: send an email to DiceKnightsSouth@gmail.com", "xp": 1, "currency": null, "board": "Board 1 – Guild of Calamitous Intent"}, {"id": "q035", "quest": "Show us a portrait of yourself with a bird of prey!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q036", "quest": "Tip a Busker!", "xp": 1, "currency": 3, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q037", "quest": "Learn the Warrior's Prayer", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q038", "quest": "The Siren at Sword Master's Challenge — bring her a token of home", "xp": "▲▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q039", "quest": "Visit Hat and Mustache — seek the hidden duck!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q040", "quest": "Rumors — the fabled \"Meade Maze\": ask the Souvenir booth about it", "xp": null, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q041", "quest": "Like @HeartwoodCelts on the book of faces!", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q042", "quest": "Get advice on hygiene from the Washing Well Wenches", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q043", "quest": "What food is best in the Shire?", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q044", "quest": "Do a Barrel Roll", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q045", "quest": "Tell us the favorite THING you've ever seen at an RPG or Gaming Shop!", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q046", "quest": "Can you sink your foes at Man the Cannons?", "xp": 2, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q047", "quest": "Adventuring is dangerous! — Tell us that you know where to find first aid!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q048", "quest": "Tell Pickles a joke!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q049", "quest": "Bring us Local Lore!", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q050", "quest": "WANTED — Photographic evidence of a forest monster at LARF", "xp": null, "currency": 5, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q051", "quest": "Monster Hunting — Step 1: Search the Shire for any creatures hereabout. Report the location back here", "xp": "▲", "currency": "◆", "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q052", "quest": "Monster Hunting — Step 2: Acquire a Game Master to take your party out to confront the beast", "xp": "▲ + possible loot", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q053", "quest": "Bring Us... A Bigger Pinecone!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q054", "quest": "Bring the guild a shiny rock", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q055", "quest": "What is the Potato Lady's Favorite drink?", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q056", "quest": "Roll a Natural 20", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q057", "quest": "We are a time traveling Guild... Tell us what year we are. WHAT YEAR IS IT?", "xp": null, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q058", "quest": "Follow @BugsyTomes on the grams of insta!", "xp": null, "currency": 1, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q059", "quest": "Tell us who rules these lands!", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q060", "quest": "WATCH YE A SHOW — and recite to us your favorite part", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q061", "quest": "Grovel for nobility! (It makes the Guild look good)", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q062", "quest": "Find the Foxy Bard and try to guess a language he doesn't know a song in", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q063", "quest": "Seek the Spoonish Queen's Guard and challenge him to a Battle of wits", "xp": "▲", "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q064", "quest": "A certain guild staying with the forge — go learn more", "xp": null, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q065", "quest": "Rule, not a quest — Pickpocketing is strictly prohibited within 10' of the hall", "xp": null, "currency": null, "board": "Board 2 – \"Quests!\" (outdoor)"}, {"id": "q066", "quest": "Apothecary at Living History Lane — tell them what ails you", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q067", "quest": "Hug a tree! (It keeps the Druids happy)", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q068", "quest": "Rule / reward note — Temperance and the witch burning: if chosen to be burned as a witch you may take 1 level 1 Spell from the mage tree (once per character)", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q069", "quest": "Bring Us a Piece of the Sun!", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q070", "quest": "Tell Temperance Belowe to have a beautiful day", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q071", "quest": "Have Temperance Belowe tell you their favorite Bible story", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q072", "quest": "Beasts and Baubles — a riddle for brave adventurers", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q073", "quest": "Visit Lizard Queen Leather [name partly obscured] — ask how to become the creature of your dreams", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q074", "quest": "Blackstone's Bath & Boutique — Slimes infestation in the bathhouse: help eradicate this nuisance", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q075", "quest": "WANTED — WALDO: photographic evidence at Louisiana Ren Fest", "xp": null, "currency": 10, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q076", "quest": "Who are the knights in the jousting tournament & what are the names of their steeds?", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q077", "quest": "Elemental Badges at the Sword Master's Challenge", "xp": "2 + [further reward partly obscured]", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q078", "quest": "Star Crescent Casting — has gnome friends! How many?", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q079", "quest": "Thieves Guild — what is the most expensive item in the shire?", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q080", "quest": "Learn about the recorder from Andrew McKee", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q081", "quest": "Florify a modern song + sing it to a guild master", "xp": 2, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q082", "quest": "Make An Art. Show the Guild", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q083", "quest": "Show a Guildmaster your best dance moves", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q084", "quest": "Roll the CURSED Dice — If You Dare!", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q085", "quest": "Talhein note — the bear and the knife: \"I Faut Eh Bear With Eh Nife Onc. Teh Bear Had teh Nife\"", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q086", "quest": "Woo Bubbles", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q087", "quest": "Test your mettle with the blade at the Sword Master's Challenge", "xp": "2 (or Weapon Training)", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q088", "quest": "Necrosa — fun fact about your favorite animal!", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q089", "quest": "Tell us a Happy Pet Story", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q090", "quest": "Raven Wolf Pirate Academy — will teach you how to throw!", "xp": 2, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q091", "quest": "WATCH THE BATTLES OF ORDO and tell us the names of the winners!", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q092", "quest": "Guinea pig challenge strip [partly obscured] — Guinea pig challenge and taming a Jelly Fish", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q093", "quest": "Tip a busker (Board 3)", "xp": "▲", "currency": "◆", "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q094", "quest": "Find ye the furthest point from the guild hall and journey there!", "xp": 2, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q095", "quest": "Visit Imaginarian Adoptorian and learn to properly pet a dragon", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q096", "quest": "Dragon's Hoard — origin of a word [partly obscured] (reads as Candy / Curdy)", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q097", "quest": "Writer's block — write a poem with William Shakespeare", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q098", "quest": "Try to catch a problem at the Dripping Dog Inn [partly obscured]", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q099", "quest": "Notice — SHIRE PATROL 1:00. Raid! 3:30", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q100", "quest": "Follow @HeartwoodCelts on the grams of insta! (Board 3)", "xp": null, "currency": 1, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q101", "quest": "Hail Hydrate or perish", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q102", "quest": "Artistic Faces — wishes to see entertainment. See what song and dance they desire", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q103", "quest": "Hook & Chain — Squidlets! How long does it take to make one?", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q104", "quest": "WANTED — Mandalorian: photographic evidence", "xp": null, "currency": 5, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q105", "quest": "Show Twig your best impression of a tree", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q106", "quest": "Hop merrily to the Lakeview Stage and back! [first word partly cut off]", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q107", "quest": "House of Ordo — try on some Combat Gear! Bring us a self portrait", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q108", "quest": "Bring a Bone Shaped Rock to Zil at Twilight Wisp", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q109", "quest": "Treasure & Loot — seek out hidden chests marked with a !", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q110", "quest": "Angry Rooster Woodworks — seeking talented models! Inquire within!", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q111", "quest": "Think up 3 Intelligent questions about Leather — for Inner Beast", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q112", "quest": "Brooke Birch Tea Shoppe — help performing the \"Sacred song & dance!!\"", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q113", "quest": "Talhein note — \"Mi Hat iz Stol[en]\"", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q114", "quest": "Get in the JAR! Make a stranger laugh — tell us the tale", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q115", "quest": "Social media posts that tag @Dice Knight Adventures", "xp": 1, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q116", "quest": "Past Tyme Perfumerie — find out their two most commonly sold scents", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q117", "quest": "Get advice from the Lord & Lady Mayor", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q118", "quest": "Star Crescent Casting — tell us a Story of a Gargoyle", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q119", "quest": "Tell us about a Book you are reading", "xp": null, "currency": "◆", "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q120", "quest": "Mischief at Fairy Garden Sweets — the guild needs you to investigate", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q121", "quest": "Find \"Death the Faerie\" and present a Rose", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q122", "quest": "Learn how to shimmey from Pandorium Belly dancers", "xp": "▲", "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q123", "quest": "Black Mountain Clothier — find out where the [word reads as mongles] get their fabric", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}, {"id": "q124", "quest": "Andrew the Crier strip [cut off at edge]", "xp": null, "currency": null, "board": "Board 3 – \"Quests!\" (second outdoor)"}];
-var APP_VERSION = "9";
+var APP_VERSION = "10";
 var BUILD_DATE = "2026-12-10";
 var GAME_VERSION = "3.2";
 var LOCATIONS = [{"id": "larf", "name": "Louisiana Renaissance Festival", "file": "quests.json"}];
@@ -2012,6 +2016,8 @@ function bonusTotal(list) {
 }
 
 function renderSheet() {
+  // A re-render drops any armed Import — the user must arm it again.
+  sheetImportArmed = false;
   var wrap = $("view-sheet");
   wrap.innerHTML = "";
   var c = state.character;
@@ -2019,7 +2025,7 @@ function renderSheet() {
   wrap.appendChild(sheet);
 
   sheet.appendChild(sheetEl("h2", null, "📜 Character Sheet"));
-  sheet.appendChild(sheetEl("p", "sheet-hint", "Your character, on one page. Everything here is saved on this device as you type, and rides along when you Export."));
+  sheet.appendChild(sheetEl("p", "sheet-hint", "Your character, on one page. Everything here is saved on this device as you type. It is separate from your quest log — Export Quests (top of the page) does not include it; use Export Character Sheet at the bottom of this page to save a copy."));
 
   // Class
   sheet.appendChild(sheetEl("h3", null, "Class"));
@@ -2471,6 +2477,60 @@ function renderSheet() {
     je.appendChild(sheetEl("p", "j-text", entry.text));
     sheet.appendChild(je);
   });
+
+  // Save & Share — the sheet has its own Export/Import, separate from
+  // the quest Export/Import. A sheet file holds only the character.
+  sheet.appendChild(sheetEl("h3", null, "Save & Share"));
+  sheet.appendChild(sheetEl("p", "sheet-hint", "This sheet is separate from your quest log: Export Quests (top of the page) does not include it. Save a copy of just this sheet here, or load one back — loading a sheet file replaces only this sheet, never your quests, ticks or notes."));
+  var shareRow = sheetEl("div", "sheet-share-row");
+  var sheetExpBtn = sheetEl("button", "add-row-btn", "⬇ Export Character Sheet");
+  sheetExpBtn.type = "button";
+  sheetExpBtn.addEventListener("click", exportCharacter);
+  shareRow.appendChild(sheetExpBtn);
+  var sheetImpBtn = sheetEl("button", "add-row-btn", "⬆ Import Character Sheet");
+  sheetImpBtn.type = "button";
+  sheetImpBtn.addEventListener("click", function () {
+    if (!sheetImportArmed) {
+      sheetImportArmed = true;
+      showSheetMsg("Import replaces your current character sheet — quests, ticks and notes are not touched. Export this sheet first if you want a backup, then tap Import again to choose a file.", false);
+      if (sheetImportTimer) clearTimeout(sheetImportTimer);
+      sheetImportTimer = setTimeout(function () {
+        sheetImportArmed = false;
+        showSheetMsg("", false);
+      }, 8000);
+      return;
+    }
+    sheetImportArmed = false;
+    if (sheetImportTimer) clearTimeout(sheetImportTimer);
+    showSheetMsg("", false);
+    $("sheet-import-file").click();
+  });
+  shareRow.appendChild(sheetImpBtn);
+  sheet.appendChild(shareRow);
+  var sheetImpFile = document.createElement("input");
+  sheetImpFile.type = "file";
+  sheetImpFile.id = "sheet-import-file";
+  sheetImpFile.accept = ".json,application/json";
+  sheetImpFile.hidden = true;
+  sheetImpFile.addEventListener("change", function () {
+    var file = sheetImpFile.files && sheetImpFile.files[0];
+    sheetImpFile.value = "";
+    if (!file) return;
+    readJsonFile(file, function (parsed, err) {
+      if (err) {
+        showSheetMsg("That file couldn't be read as JSON — nothing was changed.", true);
+        return;
+      }
+      var res = importCharacter(parsed);
+      showSheetMsg(res.message, !res.ok);
+    });
+  });
+  sheet.appendChild(sheetImpFile);
+  var sheetMsg = sheetEl("p", "sheet-msg", "");
+  sheetMsg.id = "sheet-share-msg";
+  sheetMsg.setAttribute("role", "status");
+  sheetMsg.setAttribute("aria-live", "polite");
+  sheet.appendChild(sheetMsg);
 }
 
 $("add-form").addEventListener("submit", function (e) {
@@ -2569,10 +2629,12 @@ $("search-clear").addEventListener("click", function () {
 $("dice-btn").addEventListener("click", pickRandom);
 $("next-btn").addEventListener("click", pickNext);
 
-// ---- Export & Import ----
-// The export is a plain JSON snapshot of the whole app state, so it
+// ---- Export & Import (quests) ----
+// The quest export is a plain JSON snapshot of the quest log, so it
 // round-trips exactly and Spike can rebuild the canonical version from
-// it later (edited rewards, difficulties, added quests).
+// it later (edited rewards, difficulties, added quests). It is
+// quests-only: since v10 it carries no character sheet — the sheet has
+// its own Export/Import below (exportCharacter / importCharacter).
 //
 // {
 //   "app": "dice-knights", "formatVersion": 1,
@@ -2584,7 +2646,6 @@ $("next-btn").addEventListener("click", pickNext);
 //   "claimed": [ids],
 //   "notes": { "<quest id>": "written answer or note" },
 //   "players": [{ "key", "name", "role" }, ...]
-//   "character": { the single character sheet, or null }
 // }
 // xp/currency keep their exact value: a number is a written amount, a
 // string is board wording (including a bare "▲"/"◆" for guild-awarded),
@@ -2592,8 +2653,10 @@ $("next-btn").addEventListener("click", pickNext);
 // that has one; a v1 file without a "notes" field imports fine — notes
 // just start empty (see migrateExport, which never rejects a file for
 // missing notes). "players" is the party roster; a v1 file without it
-// imports as the family three (Edd, Heather, Charlie). "character" is
-// the character sheet; a v1 file without it imports with a blank sheet.
+// imports as the family three (Edd, Heather, Charlie). A v9-era export
+// may also carry a "character" key (the sheet rode along in v9); the
+// quest importer ignores it — the sheet is never touched by a quest
+// import.
 
 // migrateExport — the single route every import goes through (importState
 // below and any future import path). It takes a parsed JSON value and
@@ -2693,8 +2756,7 @@ function exportState() {
       ticks: ticks,
       claimed: claimed,
       notes: notes,
-      players: state.players.map(function (p) { return { key: p.key, name: p.name, role: p.role || "" }; }),
-      character: JSON.parse(JSON.stringify(state.character))
+      players: state.players.map(function (p) { return { key: p.key, name: p.name, role: p.role || "" }; })
     };
     var json = JSON.stringify(payload, null, 2);
     var now = new Date();
@@ -2713,13 +2775,11 @@ function exportState() {
     }, 1000);
     var customCount = list.filter(function (q) { return q.custom; }).length;
     var noteCount = Object.keys(notes).length;
-    var hasSheet = !characterIsBlank(state.character);
     showShareMsg("Exported " + list.length + " quests" +
       (customCount ? " (" + customCount + " added by you)" : "") +
       ", " + state.players.length + " player" + (state.players.length === 1 ? "" : "s") +
       (noteCount ? " with " + noteCount + " note" + (noteCount === 1 ? "" : "s") : "") +
-      (hasSheet ? " and your character sheet" : "") +
-      " — saved as " + fname + ". Share the file with Spike to update the main version.", false);
+      " — saved as " + fname + ". Your character sheet is not included — use Export Character Sheet for that. Share the file with Spike to update the main version.", false);
   } catch (e) {
     showShareMsg("Export failed — nothing was changed. (" + (e && e.message ? e.message : "unknown error") + ")", true);
   }
@@ -2737,7 +2797,8 @@ function sameBaseList(a, b) {
 
 // Applies an imported export. Never throws, and never touches the current
 // state when the file is invalid — all validation lives in migrateExport().
-// A backup always replaces the current game (the caller warns first).
+// A quest backup always replaces the current quest log (the caller warns first).
+// It never touches the character sheet.
 // Location: an export that names a location switches to that location
 // before importing; one without a location imports into the current one.
 function importState(data) {
@@ -2933,17 +2994,16 @@ function importState(data) {
   var noteTotal = Object.keys(newNotes).length;
 
   // Replace the active location's game, keeping the location itself and
-  // every other location's saved progress untouched.
+  // every other location's saved progress untouched. The character
+  // sheet is NOT touched by a quest import: a v9-era export may carry a
+  // "character" key, and it is ignored here — the sheet has its own
+  // Import (importCharacter).
   state.done = newDone;
   state.custom = newCustom;
   state.edits = newEdits;
   state.claimed = newClaimed;
   state.notes = newNotes;
   state.players = players;
-  // Character sheet: exports from this version carry a "character"
-  // object. Older v1 exports don't — those import with a blank sheet.
-  state.character = normalizeCharacter(
-    (data.character && typeof data.character === "object") ? data.character : null);
   saveState();
   editingReward = null;
   editingNote = null;
@@ -2954,17 +3014,114 @@ function importState(data) {
     ", " + players.length + " player" + (players.length === 1 ? "" : "s") +
     " — " + tickTotal + " tick" + (tickTotal === 1 ? "" : "s") +
     ", " + claimedTotal + " reward" + (claimedTotal === 1 ? "" : "s") + " claimed" +
-    (noteTotal ? ", " + noteTotal + " note" + (noteTotal === 1 ? "" : "s") : "") +
-    (!characterIsBlank(state.character) ? ", character sheet included" : "") + ".";
+    (noteTotal ? ", " + noteTotal + " note" + (noteTotal === 1 ? "" : "s") : "") + ".";
   if (skipped) msg += " (" + skipped + " entries skipped.)";
   return { ok: true, message: msg };
 }
 
 $("export-btn").addEventListener("click", exportState);
 
+// ---- Export & Import (character sheet) ----
+// Fully independent of the quest Export/Import above. A sheet file
+// holds ONLY the character, under its own marker
+// ("dice-knights-character") so it can never be mistaken for a quest
+// backup (and a quest backup can never be mistaken for a sheet — the
+// markers differ). Importing a sheet replaces only the sheet; quests,
+// ticks, claimed rewards, notes and the roster are never touched.
+// Format is v1, same style as the quest export: a future format change
+// bumps formatVersion and adds a migration branch in
+// migrateCharacterExport; a missing or blank "character" imports as a
+// blank sheet, never an error.
+var sheetImportArmed = false;
+var sheetImportTimer = null;
+var sheetMsgTimer = null;
+
+function showSheetMsg(text, isError) {
+  var el = $("sheet-share-msg");
+  if (!el) return;
+  el.textContent = text;
+  el.className = "sheet-msg" + (text ? (isError ? " err" : " ok") : "");
+  if (sheetMsgTimer) clearTimeout(sheetMsgTimer);
+  if (text) {
+    sheetMsgTimer = setTimeout(function () {
+      var el2 = $("sheet-share-msg");
+      if (el2) { el2.textContent = ""; el2.className = "sheet-msg"; }
+    }, 12000);
+  }
+}
+
+// Pure helper (testable): the payload a sheet export downloads.
+function characterExportPayload(character) {
+  return {
+    app: "dice-knights-character",
+    formatVersion: 1,
+    exportedAt: new Date().toISOString(),
+    character: normalizeCharacter(character)
+  };
+}
+
+function exportCharacter() {
+  try {
+    var payload = characterExportPayload(state.character);
+    var json = JSON.stringify(payload, null, 2);
+    var now = new Date();
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    var fname = "dice-knights-character-" + now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + ".json";
+    var blob = new Blob([json], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1000);
+    var name = state.character.name ? " (" + state.character.name + ")" : "";
+    showSheetMsg("Exported your character sheet" + name + " — saved as " + fname + ". Quests are not included; use Export Quests for those.", false);
+  } catch (e) {
+    showSheetMsg("Export failed — nothing was changed. (" + (e && e.message ? e.message : "unknown error") + ")", true);
+  }
+}
+
+function migrateCharacterExport(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { error: "That file isn't a Dice Knights character sheet — nothing was changed." };
+  }
+  if (data.app !== "dice-knights-character") {
+    return { error: "That file isn't a Dice Knights character sheet — nothing was changed. (Quest backups go through Import Quests, not here.)" };
+  }
+  if (data.formatVersion === 1) {
+    // A missing "character" is a blank sheet, not an error — the
+    // importer is tolerant of missing fields, same as normalizeCharacter.
+    return { payload: data };
+  }
+  if (typeof data.formatVersion === "number" && data.formatVersion > 1) {
+    return { error: "That character sheet is from a newer version of Dice Knights — nothing was changed." };
+  }
+  return { error: "That file isn't a Dice Knights character sheet — nothing was changed." };
+}
+
+// Applies an imported sheet file. Never throws, and never touches the
+// current sheet when the file is invalid — all validation lives in
+// migrateCharacterExport(). Only the sheet is replaced: every quest,
+// tick, claimed reward, note and player stays exactly as it is.
+function importCharacter(data) {
+  var migrated = migrateCharacterExport(data);
+  if (migrated.error) return { ok: false, message: migrated.error };
+  data = migrated.payload;
+  state.character = normalizeCharacter(
+    (data.character && typeof data.character === "object") ? data.character : null);
+  saveState();
+  renderSheet();
+  var name = state.character.name ? " (" + state.character.name + ")" : "";
+  return { ok: true, message: "Imported your character sheet" + name + ". Your quests, ticks and notes were not touched." };
+}
+
 // ---- Settings (cog menu) ----
 // The panel holds the location picker, Sync, Load quest pack, Import
-// backup and About. Export stays in the header, outside the panel.
+// Quests and About. Export Quests stays in the header, outside the panel.
 function settingsMsg(areaId, text, cls) {
   var area = $(areaId);
   if (!area) return;
@@ -3151,7 +3308,7 @@ $("pack-file").addEventListener("change", function () {
       return;
     }
     if (parsed.app === "dice-knights") {
-      settingsMsg("sync-area", "That's a backup file, not a quest pack — use Import backup instead. Nothing was changed.", "err");
+      settingsMsg("sync-area", "That's a backup file, not a quest pack — use Import Quests instead. Nothing was changed.", "err");
       return;
     }
     if (parsed.app !== "dice-knights-quest-pack") {
@@ -3187,15 +3344,16 @@ $("pack-file").addEventListener("change", function () {
   });
 });
 
-// ---- Import backup (in Settings) ----
-// Import replaces the current game entirely, so it warns first and
-// needs a second tap before the file picker opens.
+// ---- Import Quests (in Settings) ----
+// Import replaces the current quest log entirely, so it warns first and
+// needs a second tap before the file picker opens. The character sheet
+// is never touched.
 var importArmed = false;
 var importTimer = null;
 $("settings-import-btn").addEventListener("click", function () {
   if (!importArmed) {
     importArmed = true;
-    settingsMsg("import-area", "Import replaces your current game — every tick, note, added quest, reward change and your character sheet will be replaced by the file. Export first if you want a backup, then tap Import again to choose a file.", "warn");
+    settingsMsg("import-area", "Import replaces your current quest log — every tick, note, added quest, reward change and the player roster will be replaced by the file. Your character sheet is not touched. Export first if you want a backup, then tap Import again to choose a file.", "warn");
     if (importTimer) clearTimeout(importTimer);
     importTimer = setTimeout(function () {
       importArmed = false;

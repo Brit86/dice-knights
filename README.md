@@ -16,6 +16,19 @@ Works offline — no accounts, no server, no internet needed.
 Newest first. Each release builds on the last; the app on your phone is the
 latest version below.
 
+### v9 (Dec 10, 2026)
+- 📜 Character Sheet tab — one blank character sheet for a single player,
+  modelled on the paper DiceKnights v3.2 sheet: class, name, personhood,
+  level 1–50, max/current hearts, combat bonus/defense, class bonus, a
+  combat-dice builder, equipment slots (including one epic item), arcane
+  items and slots, weapons / armor & shields with auto-summed total
+  bonuses, guilds and ranks, skill-quest checkboxes, Zenni, XP gems, XP
+  toward the next level, a skills & spells list, and a dated journal.
+  It starts completely blank and saves on the device as you type; it
+  rides along in Export/Import under the "character" key, and an export
+  without it imports fine with a blank sheet. Arcane slots are a number
+  you set yourself — the app never derives them from level.
+
 ### v8 (Dec 6, 2026)
 - New subtitle: "A party quest log — Renaissance Festival RPG".
 - Jump shortcuts to the Completed and Reward claimed sections, with counts.
@@ -302,9 +315,15 @@ File format (version 1):
     { "key": "edd", "name": "Edd", "role": "Bladesinger · tank" },
     { "key": "heather", "name": "Heather", "role": "Divine Soul · healer" },
     { "key": "charlie", "name": "Charlie", "role": "Draconic · dragon DPS" }
-  ]
+  ],
+  "character": { "class": "Warrior", "name": "", "level": 1, "...": "the single character sheet" }
 }
 ```
+
+- `character` is the single character sheet (class, name, level, hearts,
+  combat numbers, dice, equipment, arcane items, weapons/armor, guilds,
+  skill quests, Zenni, XP, skills & spells, journal). A v1 export
+  without a `character` field imports fine with a blank sheet.
 
 - `location` is the festival the export belongs to (`larf` for Louisiana
   Renaissance Festival). An older v1 export without it imports as LARF.
